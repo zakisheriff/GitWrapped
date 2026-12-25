@@ -1,6 +1,11 @@
 .landing, .notice { position: relative; min-height: 100vh; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
 /* Pinned to the top, so the wordmark holds still while the form grows. */
 .landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 17vh; padding-top: 17svh; transition: color 0.6s; }
+/* The waves and the wordmark are one picture, and it belongs to the page: they scroll together, never one after the other. */
+.landing > .backdrop { position: absolute; height: 100%; }
+/* From the third person on, a phone has to scroll. Then the page also fills the space the browser bars leave. */
+.landing { transition: color 0.6s, min-height 0.65s; }
+.landing:has(.extra:first-child[data-open="true"]) { min-height: 100lvh; }
 .landing .themes { margin-top: 0.4rem; }
 /* The gap for the friend opens sideways on wide screens and downwards on phones. The fields never
    change size: their glass edge is drawn for one width and smears if it is stretched. */

@@ -27,7 +27,8 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 ::selection { background: var(--ink); color: var(--page); }
 
-.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; }
+/* As tall as the screen gets, so it holds still while the browser bars shrink and grow. */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
 .title, .big, .huge, .lead, .year-mark, .wide { font-stretch: 125%; text-wrap: balance; }

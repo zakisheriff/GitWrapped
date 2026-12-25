@@ -62,6 +62,7 @@ export function Backdrop(props: Props) {
       thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5, size, lockup, shown.palette);
     };
     const draw = (now: number) => {
+      fit();
       const elapsed = Math.min((now - last) / 1000, 0.25);
       last = now;
       const next = wanted.current;
@@ -77,27 +78,31 @@ export function Backdrop(props: Props) {
       thermal.draw(still ? 24 : (now / 1000) % 3600, { scene: shown.scene, palette: shown.palette, level });
       if (!still) frame = requestAnimationFrame(draw);
     };
-    const resize = () => {
+    // Resizing wipes the canvas, so it only ever happens right before a new picture is drawn.
+    const fit = () => {
       const scale = shown.wordmark ? Math.min(devicePixelRatio, 1.5) : 1;
-      surface.width = Math.round(innerWidth * scale);
-      surface.height = Math.round(innerHeight * scale);
+      const width = Math.round(surface.clientWidth * scale);
+      const height = Math.round(surface.clientHeight * scale);
+      if (width === surface.width && height === surface.height) return;
+      surface.width = width;
+      surface.height = height;
       placed = "";
-      if (still) draw(0);
     };
-    refresh.current = () => { if (still) draw(0); };
+    const redraw = () => { if (still) draw(0); };
+    refresh.current = redraw;
 
     Promise.all(["900 expanded", "900 condensed", "500 condensed"].map((face) => document.fonts.load(`${face} 20px ${family}`))).finally(() => {
       ready = live;
       if (live && still) draw(0);
     });
-    resize();
-    addEventListener("resize", resize);
+    const watcher = new ResizeObserver(redraw);
+    watcher.observe(surface);
     if (!still) frame = requestAnimationFrame(draw);
     return () => {
       live = false;
       refresh.current = () => {};
       cancelAnimationFrame(frame);
-      removeEventListener("resize", resize);
+      watcher.disconnect();
       thermal.dispose();
     };
   }, []);
