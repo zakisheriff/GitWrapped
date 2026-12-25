@@ -1,7 +1,7 @@
 const line = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
-/** The Atom's icon, cropped to a disc so it reads on any background. */
-export const Mark = () => <img className="atom" src="/icon-192.png" alt="The Atom" width={192} height={192} />;
+/** The Atom's mark on its own, with no background. */
+export const Mark = () => <img className="atom" src="/atom-mark.webp" alt="" width={145} height={160} draggable={false} />;
 export const Back = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" {...line} /></svg>;
 export const Down = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" {...line} /></svg>;
 export const Sound = ({ on }: { on: boolean }) => (

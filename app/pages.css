@@ -29,7 +29,7 @@
 .notice p { max-width: 26rem; }
 
 .loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; }
-.loading .atom { width: 64px; height: 64px; animation: breathe 1.4s ease-in-out infinite alternate; }
+.loading .atom { height: 56px; animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { from { transform: scale(0.85); opacity: 0.5; } }
 
 .versus { position: relative; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }

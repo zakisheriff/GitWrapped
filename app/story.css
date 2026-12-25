@@ -15,7 +15,9 @@
 .story-top { position: absolute; inset: 0 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .story-top > * { pointer-events: auto; }
 .story-top svg, .next svg { width: 24px; height: 24px; display: block; }
-.atom { width: 40px; height: 40px; display: block; border-radius: 50%; }
+.mark { padding: 8px 12px; }
+.atom { width: auto; height: 30px; display: block; filter: drop-shadow(0 0 5px #0009); transition: transform 0.5s var(--out); }
+.mark:hover .atom { transform: scale(1.12); }
 .story-bottom { position: absolute; inset: auto 0 0; height: 108px; padding: 0 20px max(26px, env(safe-area-inset-bottom)); display: grid; align-items: end; justify-items: center; pointer-events: none; }
 .story-bottom > * { grid-area: 1 / 1; pointer-events: auto; animation: arrive 0.5s var(--out) backwards; }
 .progress { width: min(100%, 27rem); height: 4px; margin-bottom: 20px; border-radius: 4px; background: #ffffff2e; overflow: hidden; }
