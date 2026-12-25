@@ -2,7 +2,7 @@
 
 import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { startTransition, useState, ViewTransition, type CSSProperties } from "react";
 import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory } from "@/lib/blog";
 import { INK } from "@/lib/gl/palette";
 import { Backdrop } from "./backdrop";
@@ -57,7 +57,7 @@ export function BlogIndex() {
               size="sm"
               variant={category === item ? "tinted-filled" : "clear"}
               tint={INK[activePalette]}
-              onClick={() => setCategory(item)}
+              onClick={() => startTransition(() => setCategory(item))}
             >
               {item}
             </GlassButton>
@@ -69,15 +69,14 @@ export function BlogIndex() {
         {posts.map((post) => {
           const ink = INK[post.palette];
           return (
+            <ViewTransition key={post.slug} name={`post-${post.slug}`} share="morph" update="morph" enter="card" exit="card" default="none">
             <Link
-              key={post.slug}
               href={`/blog/${post.slug}`}
               className="blog-card-link"
               style={{ "--ink": ink } as CSSProperties}
             >
               <GlassCard
                 className="blog-card"
-                tint={ink}
                 padding="22px"
                 radius="28px"
               >
@@ -96,6 +95,7 @@ export function BlogIndex() {
                 </div>
               </GlassCard>
             </Link>
+            </ViewTransition>
           );
         })}
       </section>
