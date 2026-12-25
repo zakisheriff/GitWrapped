@@ -250,8 +250,8 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
               <div className="next"><span aria-hidden="true">Next</span><GlassButton size="lg" icon={<Down />} onClick={() => go(index + 1)} aria-label="Next" /></div>
             )}
             {chapter.share && (
-              <GlassButton variant="filled" tint="#fff" size="lg" className="light" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
-                {sharing === "busy" ? "Drawing your card…" : sharing === "failed" ? "That failed. Try again" : "Share this story"}
+              <GlassButton variant="filled" tint="#fff" size="lg" className="light share" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
+                <span key={sharing} className="fresh">{sharing === "busy" ? "Drawing your card…" : sharing === "failed" ? "That failed. Try again" : "Share this story"}</span>
               </GlassButton>
             )}
           </>

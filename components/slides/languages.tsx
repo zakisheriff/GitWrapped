@@ -20,7 +20,7 @@ export function Languages({ wrapped }: SlideProps) {
             <li key={name} style={{ "--at": index, "--share": share } as CSSProperties}>
               <button aria-expanded={open === index} onClick={() => setOpen(index)}>
                 <span>{index + 1}</span><b>{name}</b><em>{percent(share)}</em>
-                {open === index && <small>{plural(commits, "commit")} in repos that are mostly {name}</small>}
+                <span className="fold" aria-hidden={open !== index}><small>{plural(commits, "commit")} in repos that are mostly {name}</small></span>
               </button>
             </li>
           ))}

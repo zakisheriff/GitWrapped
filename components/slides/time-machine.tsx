@@ -39,7 +39,7 @@ export function TimeMachine({ wrapped }: SlideProps) {
         <Roll as="h2" className="big" value={years[chosen].year} grouped={false} />
         <Roll className="huge" value={active && phase >= 3 ? years[chosen].total : 0} />
         <p className="lead">contributions</p>
-        <p className="note two-lines">{remark(years, chosen)}</p>
+        <p key={chosen} className="note two-lines fresh">{remark(years, chosen)}</p>
         <div className="years">
           {years.length <= SEGMENT_LIMIT ? (
             <GlassSegmented options={years.map(({ year }) => String(year))} value={chosen} onChange={setChosen} aria-label="Choose a year" />

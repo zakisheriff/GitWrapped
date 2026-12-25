@@ -50,7 +50,7 @@ export function Repos({ wrapped }: SlideProps) {
         <Beat show={phase >= 2}><p className="note">{cards.length > 1 ? "The favourites are sealed inside." : "It’s sealed inside."}</p></Beat>
       </Beat>
       <Beat show={phase >= 3} className="rise">
-        <p className="title small">{ripped ? (top === 0 ? "Your top repo" : `#${top + 1}`) : "\u00a0"}</p>
+        <p key={ripped ? top : "sealed"} className="title small fresh">{ripped ? (top === 0 ? "Your top repo" : `#${top + 1}`) : "\u00a0"}</p>
         <div className="deck" {...swipe}>
           {cards.map((repo, index) => (
             <button
@@ -70,7 +70,7 @@ export function Repos({ wrapped }: SlideProps) {
             <span className="pack-body"><b>Your Top {cards.length} {cards.length === 1 ? "Repo" : "Repos"}</b><i>Git Wrapped {wrapped.year}</i></span>
           </button>
         </div>
-        <div className="deck-foot">
+        <div className="deck-foot fresh" key={!ripped ? "sealed" : top > 0 ? "open" : "last"}>
           {!ripped ? <GlassButton onClick={rip}>Rip it open</GlassButton>
             : top > 0 ? <GlassButton onClick={next}>Next card</GlassButton>
             : <p className="note">Tap the card to flip it</p>}

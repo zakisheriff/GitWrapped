@@ -102,3 +102,21 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .spectrum.lg-button { animation: none; box-shadow: 0 0 22px #a49bffa0; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-delay: 0s !important; }
 }
+
+/* Page changes. The old page sinks back while the new one grows into place. */
+@view-transition { navigation: auto; }
+::view-transition { background: var(--page); }
+::view-transition-group(*) { animation-duration: 0.65s; animation-timing-function: var(--out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
+::view-transition-old(.page) { transform-origin: 50% 50vh; animation: page-out 0.35s ease-in both; }
+::view-transition-new(.page) { transform-origin: 50% 50vh; animation: page-in 0.75s 0.08s var(--out) both; }
+::view-transition-old(.card) { animation: page-out 0.3s ease-in both; }
+::view-transition-new(.card) { animation: page-in 0.6s 0.1s var(--out) both; }
+::view-transition-image-pair(.morph) { border-radius: 28px; overflow: clip; }
+::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; object-fit: cover; object-position: top; animation-duration: 0.45s; }
+@keyframes page-out { to { opacity: 0; transform: scale(1.04); } }
+@keyframes page-in { from { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
