@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/json-ld";
 import { Landing } from "@/components/landing";
+import { readTyped } from "@/lib/retry";
 import { pageMetadata, SITE, summary } from "@/lib/site";
 import { wrappedYear } from "@/lib/year";
 
@@ -12,7 +13,10 @@ export function generateMetadata() {
 
 const maker = { "@id": `${SITE.maker.url}/#organization` };
 
-export default function Home() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Home({ searchParams }: Props) {
+  const typed = readTyped(await searchParams);
   const year = wrappedYear();
   return (
     <>
@@ -29,7 +33,7 @@ export default function Home() {
           },
         ],
       }} />
-      <Landing year={year} />
+      <Landing year={year} typed={typed} />
     </>
   );
 }

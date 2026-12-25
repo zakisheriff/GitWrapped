@@ -1,17 +1,23 @@
 "use client";
 
 import { GlassButton } from "@zakisheriff/liquid-glass";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Typed } from "@/lib/retry";
 import { cleanHandle, HandleInput } from "./handle-input";
 import { Spectrum } from "./spectrum";
 import { Swap } from "./swap";
 import { useOpen } from "./use-open";
 
 /** One form that grows a second field, so switching modes never swaps anything out. */
-export function HeroForms() {
-  const [versus, setVersus] = useState(false);
-  const [you, setYou] = useState("");
-  const [friend, setFriend] = useState("");
+export function HeroForms({ typed }: { typed: Typed }) {
+  const [versus, setVersus] = useState(Boolean(typed.friend));
+  const [you, setYou] = useState(typed.you ?? "");
+  const [friend, setFriend] = useState(typed.friend ?? "");
+  const form = useRef<HTMLFormElement>(null);
+  // Back from a wrong name: the cursor goes straight to it.
+  useEffect(() => {
+    if (typed.fix) form.current?.querySelector<HTMLInputElement>(`.${typed.fix} input`)?.focus({ preventScroll: true });
+  }, [typed.fix]);
   const [busy, go] = useOpen();
 
   const open = (event: FormEvent) => {
@@ -24,7 +30,7 @@ export function HeroForms() {
 
   return (
     <>
-      <form className="duel" data-versus={versus} onSubmit={open}>
+      <form ref={form} className="duel" data-versus={versus} onSubmit={open}>
         <div className="you"><HandleInput value={you} onChange={setYou} placeholder="@you" label="Your GitHub handle" /></div>
         <div className="friend" inert={!versus}>
           <div>

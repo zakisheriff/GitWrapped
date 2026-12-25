@@ -1,5 +1,6 @@
 import { GlassButton } from "@zakisheriff/liquid-glass";
 import type { GitHubErrorKind } from "@/lib/github";
+import { retryLink, type Typed } from "@/lib/retry";
 import { Backdrop } from "./backdrop";
 
 const COPY: Record<GitHubErrorKind | "quiet", [string, string]> = {
@@ -10,15 +11,29 @@ const COPY: Record<GitHubErrorKind | "quiet", [string, string]> = {
   quiet: ["A very quiet year", "There are no public contributions to wrap yet. Push something and come back."],
 };
 
-export function Notice({ kind }: { kind: keyof typeof COPY }) {
-  const [title, body] = COPY[kind];
+type Props = {
+  kind: keyof typeof COPY;
+  typed: Typed;
+  /** The names GitHub does not know. */
+  missing?: string[];
+};
+
+function copyFor({ kind, typed, missing = [] }: Props): [string, string] {
+  if (kind !== "not-found" || !missing.length) return COPY[kind];
+  if (missing.length > 1) return ["Neither name exists", `GitHub doesn’t know @${missing[0]} or @${missing[1]}. Check the spelling and try again.`];
+  const found = [typed.you, typed.friend].find((name) => name && name !== missing[0]);
+  return [`@${missing[0]} doesn’t exist`, found ? `We found @${found}, so only this name needs fixing.` : COPY["not-found"][1]];
+}
+
+export function Notice(props: Props) {
+  const [title, body] = copyFor(props);
   return (
     <main className="notice">
       <Backdrop scene="ripple" palette="coral" />
       <h1 className="title">{title}</h1>
       <p>{body}</p>
       <div className="row">
-        <GlassButton href="/" variant="filled" tint="#fff" className="light">Try a username</GlassButton>
+        <GlassButton href={retryLink(props.typed)} variant="filled" tint="#fff" className="light">Try again</GlassButton>
         <GlassButton href="/demo">Watch the demo</GlassButton>
       </div>
     </main>

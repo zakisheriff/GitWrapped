@@ -5,6 +5,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { INK, type Palette } from "@/lib/gl/palette";
 import type { Scene } from "@/lib/gl/thermal";
 import type { Lockup } from "@/lib/gl/wordmark";
+import type { Typed } from "@/lib/retry";
 import { Backdrop } from "./backdrop";
 import { HeroForms } from "./hero-forms";
 
@@ -18,7 +19,7 @@ const THEMES: Theme[] = [
 ];
 const STORAGE_KEY = "git-wrapped-theme";
 
-export function Landing({ year }: { year: number }) {
+export function Landing({ year, typed }: { year: number; typed: Typed }) {
   const [chosen, setChosen] = useState(0);
   const { name, scene, palette, lockup } = THEMES[chosen];
 
@@ -35,7 +36,7 @@ export function Landing({ year }: { year: number }) {
     <main className="landing" data-theme-name={name} style={{ "--ink": INK[palette] } as CSSProperties}>
       <Backdrop scene={scene} palette={palette} wordmark={{ year, lockup }} />
       <h1 data-wordmark><span>Git Wrapped</span></h1>
-      <HeroForms />
+      <HeroForms typed={typed} />
       <GlassSegmented options={THEMES.map((theme) => theme.name)} value={chosen} onChange={choose} aria-label="Theme" className="themes" />
     </main>
   );

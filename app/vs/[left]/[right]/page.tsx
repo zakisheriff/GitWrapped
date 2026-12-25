@@ -6,8 +6,10 @@ import { Backdrop } from "@/components/backdrop";
 import { Notice } from "@/components/notice";
 import { ShareDuel } from "@/components/share-duel";
 import { num } from "@/lib/format";
-import { GitHubError } from "@/lib/github";
+import { GitHubError, type GitHubErrorKind } from "@/lib/github";
+import { readable } from "@/lib/retry";
 import { pageMetadata, SITE } from "@/lib/site";
+import type { Wrapped } from "@/lib/types";
 import { buildDuel } from "@/lib/versus";
 import { isLogin, loadWrapped } from "@/lib/wrapped";
 
@@ -21,16 +23,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ title: `@${left} vs @${right} | ${SITE.name}`, description: `@${left} and @${right} compared: commits, streaks, active days, stars and more.`, path: `/vs/${left}/${right}`, index: false });
 }
 
-export default async function VersusPage({ params }: Props) {
-  const { left, right } = await params;
-  if (!isLogin(left) || !isLogin(right)) return <Notice kind="not-found" />;
-  const result = await Promise.all([loadWrapped(left), loadWrapped(right)]).catch((error: unknown) => {
+async function look(login: string): Promise<Wrapped | GitHubErrorKind> {
+  if (!isLogin(login)) return "not-found";
+  return loadWrapped(login).catch((error: unknown) => {
     if (error instanceof GitHubError) return error.kind;
     throw error;
   });
-  if (typeof result === "string") return <Notice kind={result} />;
+}
 
-  const duel = buildDuel(...result);
+export default async function VersusPage({ params }: Props) {
+  const { left, right } = await params;
+  // Each name is looked up on its own, so one wrong name never hides that the other was right.
+  const [one, two] = await Promise.all([look(left), look(right)]);
+  if (typeof one === "string" || typeof two === "string") {
+    const [you, friend] = [readable(left), readable(right)];
+    const lost = [one === "not-found", two === "not-found"];
+    const missing = [...new Set([you, friend].filter((_, side) => lost[side]))];
+    const kind = missing.length ? "not-found" : typeof one === "string" ? one : (two as GitHubErrorKind);
+    return <Notice kind={kind} missing={missing} typed={{ you, friend, fix: lost[0] ? "you" : lost[1] ? "friend" : undefined }} />;
+  }
+
+  const duel = buildDuel(one, two);
   const { players: [a, b], rows, winner, headline } = duel;
 
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Notice } from "@/components/notice";
 import { Story } from "@/components/story";
 import { GitHubError } from "@/lib/github";
+import { readable } from "@/lib/retry";
 import { pageMetadata, SITE } from "@/lib/site";
 import { DEMO_LOGIN, isLogin, loadWrapped } from "@/lib/wrapped";
 import { wrappedYear } from "@/lib/year";
@@ -23,12 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StoryPage({ params }: Props) {
   const { login } = await params;
-  if (!isLogin(login)) return <Notice kind="not-found" />;
+  const name = readable(login);
+  const typed = login === "demo" ? {} : { you: name };
+  if (!isLogin(login)) return <Notice kind="not-found" typed={typed} missing={[name]} />;
   const result = await loadWrapped(login).catch((error: unknown) => {
     if (error instanceof GitHubError) return error.kind;
     throw error;
   });
-  if (typeof result === "string") return <Notice kind={result} />;
-  if (result.total === 0) return <Notice kind="quiet" />;
+  if (typeof result === "string") return <Notice kind={result} typed={typed} missing={[name]} />;
+  if (result.total === 0) return <Notice kind="quiet" typed={typed} />;
   return <Story wrapped={result} />;
 }
