@@ -1,10 +1,9 @@
 "use client";
 
-import { GlassButton, GlassInput } from "@zakisheriff/liquid-glass";
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-
-const clean = (value: string) => encodeURIComponent(value.trim().replace(/^@/, ""));
+import { cleanHandle, HandleInput } from "./handle-input";
 
 export function VersusForm() {
   const router = useRouter();
@@ -13,14 +12,13 @@ export function VersusForm() {
   const [pending, begin] = useTransition();
   const compare = (event: FormEvent) => {
     event.preventDefault();
-    if (clean(you) && clean(friend)) begin(() => router.push(`/vs/${clean(you)}/${clean(friend)}`));
+    if (cleanHandle(you) && cleanHandle(friend)) begin(() => router.push(`/vs/${cleanHandle(you)}/${cleanHandle(friend)}`));
   };
-  const field = { autoComplete: "off", autoCapitalize: "none", spellCheck: false, required: true, tint: "var(--ink)" } as const;
   return (
     <form className="duel" onSubmit={compare}>
-      <GlassInput {...field} value={you} onChange={(event) => setYou(event.target.value)} placeholder="@you" aria-label="Your GitHub username" />
+      <HandleInput value={you} onChange={setYou} placeholder="@you" label="Your GitHub handle" />
       <span>vs</span>
-      <GlassInput {...field} value={friend} onChange={(event) => setFriend(event.target.value)} placeholder="@a-friend" aria-label="Your friend’s GitHub username" />
+      <HandleInput value={friend} onChange={setFriend} placeholder="@a-friend" label="Your friend’s GitHub handle" />
       <GlassButton type="submit" variant="filled" tint="#fff" className="light" disabled={pending}>{pending ? "Comparing…" : "Compare"}</GlassButton>
     </form>
   );
