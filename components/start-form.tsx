@@ -1,20 +1,22 @@
 "use client";
 
+import { GlassButton, GlassInput } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
-import { useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 
 export function StartForm() {
   const router = useRouter();
+  const [login, setLogin] = useState("");
   const [pending, begin] = useTransition();
   const open = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const login = String(new FormData(event.currentTarget).get("login")).trim().replace(/^@/, "");
-    if (login) begin(() => router.push(`/${encodeURIComponent(login)}`));
+    const name = login.trim().replace(/^@/, "");
+    if (name) begin(() => router.push(`/${encodeURIComponent(name)}`));
   };
   return (
     <form className="ask" onSubmit={open}>
-      <input name="login" aria-label="GitHub username" placeholder="GitHub username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
-      <button disabled={pending}>{pending ? "Opening…" : "Unwrap it"}</button>
+      <GlassInput name="login" value={login} onChange={(event) => setLogin(event.target.value)} tint="var(--ink)" aria-label="GitHub username" placeholder="GitHub username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+      <GlassButton type="submit" variant="filled" tint="#fff" className="light" disabled={pending}>{pending ? "Opening…" : "Unwrap it"}</GlassButton>
     </form>
   );
 }
