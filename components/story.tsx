@@ -239,26 +239,24 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       </header>
 
       <footer className="story-bottom">
-        {!isFinished && !isWaiting && (
-          <div className="progress" key={index}>
+        {!isWaiting && (
+          <div className="progress" key={index} data-done={isFinished}>
             <i
               style={{ animationDuration: `${chapter.ms}ms` }}
-              onAnimationEnd={() => setFinished((before) => new Set(before).add(index))}
+              onAnimationEnd={() => setFinished((before) => (before.has(index) ? before : new Set(before).add(index)))}
             />
           </div>
         )}
-        {isFinished && (
-          <>
-            {index < deck.length - 1 && (
-              <div className="next"><span aria-hidden="true">Next</span><GlassButton size="lg" icon={<Down />} onClick={() => go(index + 1)} aria-label="Next" /></div>
-            )}
-            {chapter.share && (
-              <Spectrum size="lg" className="share" busy={sharing === "busy"} aria-label={SHARING[sharing]} onClick={() => { if (sharing !== "busy") share(chapter.share!); }}>
-                <Swap shown={Object.keys(SHARING).indexOf(sharing)}>{Object.values(SHARING)}</Swap>
-              </Spectrum>
-            )}
-          </>
-        )}
+        {/* These stay on the page, so they can fade out as well as in. */}
+        <div className="finale" data-show={isFinished && Boolean(chapter.share)} inert={!isFinished || !chapter.share}>
+          <Spectrum size="lg" className="share" busy={sharing === "busy"} aria-label={SHARING[sharing]} onClick={() => { if (sharing !== "busy") share(chapter.share!); }}>
+            <Swap shown={Object.keys(SHARING).indexOf(sharing)}>{Object.values(SHARING)}</Swap>
+          </Spectrum>
+        </div>
+        <div className="finale next" data-show={isFinished && index < deck.length - 1} inert={!isFinished || index === deck.length - 1}>
+          <span aria-hidden="true">Next</span>
+          <GlassButton size="lg" icon={<Down />} onClick={() => go(index + 1)} aria-label="Next" />
+        </div>
       </footer>
     </main>
   );

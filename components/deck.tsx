@@ -47,7 +47,7 @@ export function buildDeck(wrapped: Wrapped): Chapter[] {
     { id: "status", label: "Your commit status", scene: "glow", palette: "violet", ms: 6000, share: "status", Component: StatusSlide },
     { id: "peak", label: "Your loudest day", scene: "flow", palette: "coral", ms: 5600, share: "peak", Component: Peak },
     wrapped.streak.length > 1 && {
-      id: "streak", label: "Your longest streak", scene: "portal", palette: "lime", ms: 5600, share: "streak", Component: StreakSlide,
+      id: "streak", label: "Your longest streak", scene: "portal", palette: "lime", ms: 6200, share: "streak", Component: StreakSlide,
     },
     wrapped.repos.length > 0 && {
       id: "repos", label: "Your top repos", scene: "glow", palette: "violet", ms: 900, waits: true, share: "repos", Component: Repos,
@@ -55,7 +55,7 @@ export function buildDeck(wrapped: Wrapped): Chapter[] {
     wrapped.years.length > 1 && {
       id: "years", label: "Your years on GitHub", scene: "tunnel", palette: "violet", ms: 5200, share: "years", Component: TimeMachine,
     },
-    { id: "outro", label: "The end of the year", scene: "ripple", palette: "violet", ms: 3400, Component: Outro },
+    { id: "outro", label: "The end of the year", scene: "ripple", palette: "violet", ms: 4200, Component: Outro },
     { id: "cards", label: "Your share cards", scene: "glow", palette: "coral", ms: 900, Component: Cards },
     { id: "versus", label: "Compare with a friend", scene: "ripple", palette: "lime", ms: 1200, Component: Versus },
   ];
