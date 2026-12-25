@@ -1,11 +1,10 @@
-type Props = { second: boolean; children: [string, string] };
+type Props = { shown: number; children: string[] };
 
-/** Two pieces of text in one spot. They cross-fade and nothing around them moves. */
-export const Swap = ({ second, children }: Props) => (
+/** Several pieces of text in one spot. They cross-fade and nothing around them moves. */
+export const Swap = ({ shown, children }: Props) => (
   <span className="swap">
-    {children.map((text, index) => {
-      const shown = Number(second) === index;
-      return <span key={index} data-show={shown} aria-hidden={!shown}>{text}</span>;
-    })}
+    {children.map((text, index) => (
+      <span key={index} data-show={shown === index} aria-hidden={shown !== index}>{text}</span>
+    ))}
   </span>
 );

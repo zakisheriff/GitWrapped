@@ -11,7 +11,10 @@ import type { Wrapped } from "@/lib/types";
 import { buildDeck } from "./deck";
 import { Back, Down, Mark, Sound } from "./icons";
 import { reducedMotion, SlideContext } from "./slide";
+import { Spectrum } from "./spectrum";
+import { Swap } from "./swap";
 
+const SHARING = { idle: "Share this story", busy: "Drawing your card…", failed: "That failed. Try again" };
 const GLIDE = 1150;
 const SWIPE = 620;
 
@@ -250,9 +253,9 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
               <div className="next"><span aria-hidden="true">Next</span><GlassButton size="lg" icon={<Down />} onClick={() => go(index + 1)} aria-label="Next" /></div>
             )}
             {chapter.share && (
-              <GlassButton variant="filled" tint="#fff" size="lg" className="light share" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
-                <span key={sharing} className="fresh">{sharing === "busy" ? "Drawing your card…" : sharing === "failed" ? "That failed. Try again" : "Share this story"}</span>
-              </GlassButton>
+              <Spectrum size="lg" className="share" busy={sharing === "busy"} aria-label={SHARING[sharing]} onClick={() => { if (sharing !== "busy") share(chapter.share!); }}>
+                <Swap shown={Object.keys(SHARING).indexOf(sharing)}>{Object.values(SHARING)}</Swap>
+              </Spectrum>
             )}
           </>
         )}

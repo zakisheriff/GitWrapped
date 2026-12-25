@@ -1,26 +1,26 @@
 "use client";
 
 import { GlassButton } from "@zakisheriff/liquid-glass";
-import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { cleanHandle, HandleInput } from "./handle-input";
 import { Spectrum } from "./spectrum";
 import { Swap } from "./swap";
+import { useOpen } from "./use-open";
 
 /** One form that grows a second field, so switching modes never swaps anything out. */
 export function HeroForms() {
-  const router = useRouter();
   const [versus, setVersus] = useState(false);
   const [you, setYou] = useState("");
   const [friend, setFriend] = useState("");
-  const [pending, begin] = useTransition();
+  const [busy, go] = useOpen();
 
   const open = (event: FormEvent) => {
     event.preventDefault();
     const [one, two] = [cleanHandle(you), cleanHandle(friend)];
-    if (one && (two || !versus)) begin(() => router.push(versus ? `/vs/${one}/${two}` : `/${one}`));
+    if (one && (two || !versus)) go(versus ? `/vs/${one}/${two}` : `/${one}`);
   };
-  const action = pending ? "Opening…" : versus ? "Compare" : "Unwrap it";
+  const actions = ["Unwrap it", "Compare", "Unwrapping…", "Comparing…"];
+  const action = Number(versus) + (busy ? 2 : 0);
 
   return (
     <>
@@ -32,14 +32,14 @@ export function HeroForms() {
             <HandleInput value={friend} onChange={setFriend} placeholder="@friend" label="Your friend’s GitHub handle" required={versus} />
           </div>
         </div>
-        <Spectrum type="submit" aria-label={action} disabled={pending}>
-          <Swap second={versus}>{["Unwrap it", "Compare"]}</Swap>
+        <Spectrum type="submit" aria-label={actions[action]} busy={busy}>
+          <Swap shown={action}>{actions}</Swap>
         </Spectrum>
       </form>
       <div className="row">
         <GlassButton href="/demo" variant="clear">Watch the demo</GlassButton>
         <GlassButton variant="clear" aria-label={versus ? "Just my year" : "Head to Head"} onClick={() => setVersus(!versus)}>
-          <Swap second={versus}>{["Head to Head", "Just my year"]}</Swap>
+          <Swap shown={Number(versus)}>{["Head to Head", "Just my year"]}</Swap>
         </GlassButton>
       </div>
     </>

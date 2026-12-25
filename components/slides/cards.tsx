@@ -1,9 +1,9 @@
-import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useEffect, useRef, useState } from "react";
 import { shareSpec, type ShareKind } from "@/lib/share";
 import { shareImage } from "@/lib/share-image";
 import type { SlideProps } from "../deck";
 import { useSlide } from "../slide";
+import { Spectrum } from "../spectrum";
 
 export function Cards({ wrapped, share }: SlideProps) {
   const { active } = useSlide();
@@ -61,7 +61,7 @@ export function Cards({ wrapped, share }: SlideProps) {
       <div className="dots" role="group" aria-label="Choose a card">
         {kinds.map((kind, index) => <button key={kind} aria-label={`Card ${index + 1}`} aria-pressed={index === at} onClick={() => show(index)} />)}
       </div>
-      <GlassButton variant="filled" tint="#fff" size="lg" className="light" onClick={() => share(kinds[at])}>Share this card</GlassButton>
+      <Spectrum size="lg" onClick={() => share(kinds[at])}>Share this card</Spectrum>
     </div>
   );
 }
