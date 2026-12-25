@@ -5,7 +5,7 @@
 .center { width: min(100%, 27rem); display: grid; align-content: center; justify-items: center; gap: 0.9rem; text-align: center; }
 .stack { display: grid; }
 .stack > .beat { grid-area: 1 / 1; }
-.beat { display: grid; justify-items: center; gap: 0.7rem; width: 100%; opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity 0.35s, transform 0.35s, visibility 0s 0.35s; }
+.beat { display: grid; align-content: center; justify-items: center; gap: 0.7rem; width: 100%; opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity 0.35s, transform 0.35s, visibility 0s 0.35s; }
 .beat[data-show="true"] { opacity: 1; transform: none; visibility: visible; transition: opacity 0.7s, transform 0.9s var(--out), visibility 0s; }
 .beat.pop { transform: scale(0.86); }
 .beat.rise { transform: translateY(40svh); }
