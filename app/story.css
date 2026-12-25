@@ -28,8 +28,10 @@
 @keyframes nudge { 0%, 60%, 100% { transform: none; } 80% { transform: translateY(4px); } }
 
 /* Tally */
-.huge { transition: filter 0.8s; }
-.huge[data-landed="true"] { filter: blur(0.6px) drop-shadow(0 0 16px color-mix(in srgb, var(--ink) 50%, transparent)); }
+/* The glow is its own layer: a filter on the number itself would blur it. */
+.huge { position: relative; }
+.huge::before { content: ""; position: absolute; inset: -45% -18%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) 38%, transparent), transparent); opacity: 0; transition: opacity 0.8s; }
+.huge[data-landed="true"]::before { opacity: 1; }
 
 /* Guess */
 .answers { width: 100%; display: grid; gap: 10px; margin-top: 0.4rem; }
@@ -84,11 +86,11 @@
 
 .repo-card { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s var(--out); }
 .repo-card[data-flipped="true"] { transform: rotateY(180deg); }
-.face { position: absolute; inset: 0; padding: 7% 21% 7% 7%; display: flex; flex-direction: column; text-align: left; color: #fff; border-radius: 72px 16px 16px 16px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(155deg, #ffc55c 0%, #9fcdf8 24%, #5a4fe0 55%, #4a3fd0 72%, #7fb65e 100%); }
-.face::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 15%; background: linear-gradient(#8fd4f5, #6c60ec 45%, #4e44d2 70%, #b9cf6a); }
-/* On the faces, not the card: a filter there would flatten the flip. */
-.face { filter: hue-rotate(calc(var(--hue) - 25deg)); }
-.back, [data-dark="true"] .front { background: #111113; }
+.face { position: absolute; inset: 0; padding: 7% 21% 7% 7%; display: flex; flex-direction: column; text-align: left; color: #fff; border-radius: 72px 16px 16px 16px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; --base: linear-gradient(155deg, #ffc55c 0%, #9fcdf8 24%, #5a4fe0 55%, #4a3fd0 72%, #7fb65e 100%); }
+/* Each repo tints the paint only. A filter over the text would blur it, and one on the card would flatten the flip. */
+.face::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#8fd4f5, #6c60ec 45%, #4e44d2 70%, #b9cf6a) right / 15% 100% no-repeat, var(--base); }
+.face::before, .emblem { filter: hue-rotate(calc(var(--hue) - 25deg)); }
+.back, [data-dark="true"] .front { --base: linear-gradient(#111113, #111113); }
 .back { transform: rotateY(180deg); }
 .emblem { width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 35% 25%, #2b2560, #0d0d10 72%); box-shadow: 0 0 0 3px #ffffffb0; flex: none; }
 .emblem svg { width: 100%; display: block; }
