@@ -76,7 +76,7 @@ export function Backdrop(props: Props) {
       if (!still) frame = requestAnimationFrame(draw);
     };
     const resize = () => {
-      const scale = shown.wordmark ? Math.min(devicePixelRatio, 2) : 1;
+      const scale = shown.wordmark ? Math.min(devicePixelRatio, 1.5) : 1;
       surface.width = Math.round(innerWidth * scale);
       surface.height = Math.round(innerHeight * scale);
       placed = "";
