@@ -6,7 +6,7 @@ import type { SlideProps } from "../deck";
 import { Beat, useCount, usePhase, useSlide } from "../slide";
 
 /** More years than this will not fit across a phone, so they become a slider. */
-const SEGMENT_LIMIT = 6;
+const SEGMENT_LIMIT = 5;
 
 function remark(years: YearTotal[], index: number) {
   const { total } = years[index];
