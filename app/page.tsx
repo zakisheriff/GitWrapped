@@ -13,7 +13,6 @@ export default function Home() {
       <p className="lead">Your {wrappedYear()} on GitHub, played back to you. The streaks, the all-nighters, the repo you swore you’d finish.</p>
       <StartForm />
       <Link className="quiet" href="/demo">Watch the demo</Link>
-      <footer>Public data only. Not affiliated with GitHub or Spotify.</footer>
     </main>
   );
 }

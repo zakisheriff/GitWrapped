@@ -2,7 +2,6 @@
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 .landing h1 { font-stretch: 125%; font-weight: 900; font-size: clamp(3rem, 13vw, 8.5rem); line-height: 0.9; letter-spacing: -0.055em; }
 .landing .lead { max-width: 25rem; }
-.landing footer { position: absolute; inset: auto 0 18px; font-size: 0.8rem; color: #d5d5da; padding-inline: 20px; }
 .quiet { font-weight: 700; text-underline-offset: 4px; padding: 0.6rem; border-radius: 8px; }
 .logo svg { width: 48px; display: block; }
 .notice p { max-width: 26rem; }
