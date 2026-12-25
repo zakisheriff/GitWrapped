@@ -16,7 +16,7 @@ export function GET() {
 
 - [Home](${SITE.url}): Enter one username, or two for Head to Head
 - [About](${SITE.url}/about): Questions and answers
-- [Demo](${SITE.url}/demo): A full story with made-up data
+- [Demo](${SITE.url}/demo): A full story, using a real GitHub year
 - ${SITE.url}/{username}: The ${year} story for any public GitHub user
 - ${SITE.url}/vs/{username}/{username}: Two users compared
 

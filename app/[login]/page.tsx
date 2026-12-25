@@ -3,7 +3,7 @@ import { Notice } from "@/components/notice";
 import { Story } from "@/components/story";
 import { GitHubError } from "@/lib/github";
 import { pageMetadata, SITE } from "@/lib/site";
-import { isLogin, loadWrapped } from "@/lib/wrapped";
+import { DEMO_LOGIN, isLogin, loadWrapped } from "@/lib/wrapped";
 import { wrappedYear } from "@/lib/year";
 
 type Props = { params: Promise<{ login: string }> };
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLogin(login)) return { title: SITE.name, robots: { index: false } };
   const year = wrappedYear();
   if (login === "demo") {
-    return pageMetadata({ title: `Demo | ${SITE.name}`, description: `Watch a full GitHub ${year} story with made-up data, then unwrap your own.`, path: "/demo" });
+    return pageMetadata({ title: `Demo | ${SITE.name}`, description: `Watch @${DEMO_LOGIN}’s ${year} on GitHub as a story, then unwrap your own.`, path: "/demo" });
   }
   // People did not ask to be in search results, so their pages stay out. Shared links still get a card.
   return pageMetadata({ title: `@${login}’s ${year} ${SITE.name}`, description: `Watch @${login}’s ${year} on GitHub as a story, then unwrap your own.`, path: `/${login}`, index: false });

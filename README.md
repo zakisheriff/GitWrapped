@@ -186,7 +186,7 @@ npm run dev
 
 Visit **http://localhost:3000** 🎉
 
-No token yet? **http://localhost:3000/demo** works without one.
+No token yet? **http://localhost:3000/demo** still plays, using made-up data.
 
 ---
 
@@ -218,7 +218,7 @@ No token yet? **http://localhost:3000/demo** works without one.
 ## 📜 Routes
 
 - `GET /` — Landing page
-- `GET /demo` — A story with made-up data
+- `GET /demo` — A real story, @zakisheriff's year
 - `GET /about` — Questions and answers
 - `GET /blog` — Posts about how it works
 - `GET /:username` — Someone's year
