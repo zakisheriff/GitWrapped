@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { parseUser, parseYears, type UserResponse, type YearsResponse } from "./github-parse";
+import { githubToken } from "./token";
 import type { RawYear } from "./types";
 
 export type GitHubErrorKind = "no-token" | "not-found" | "rate-limited" | "unavailable";
@@ -49,7 +50,7 @@ export const yearsQuery = (years: number[]) => `query($login: String!) {
 }`;
 
 async function graphql<T>(query: string, variables: Record<string, string>): Promise<T> {
-  const token = process.env.GITHUB_TOKEN;
+  const token = await githubToken();
   if (!token) throw new GitHubError("no-token");
 
   const response = await fetch("https://api.github.com/graphql", {

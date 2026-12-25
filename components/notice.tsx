@@ -4,7 +4,7 @@ import { Backdrop } from "./backdrop";
 
 const COPY: Record<GitHubErrorKind | "quiet", [string, string]> = {
   "not-found": ["Nobody by that name", "GitHub doesn’t know this username. Check the spelling and try again."],
-  "no-token": ["Almost ready", "This site needs a GitHub token before it can look anyone up. Add GITHUB_TOKEN to .env.local and restart. The demo works without it."],
+  "no-token": ["Almost ready", "This site needs a GitHub token before it can look anyone up. Run gh auth login, or add GITHUB_TOKEN to .env.local, then restart. The demo works without it."],
   "rate-limited": ["GitHub needs a breather", "Too many people unwrapped at once. Try again in a few minutes."],
   unavailable: ["GitHub didn’t answer", "Something went wrong on the way there. Try again in a moment."],
   quiet: ["A very quiet year", "There are no public contributions to wrap yet. Push something and come back."],
