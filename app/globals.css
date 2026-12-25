@@ -43,6 +43,9 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   background: #fff; color: #111; white-space: nowrap; transition: transform 0.25s var(--out), opacity 0.2s;
 }
 .ghost { background: #ffffff17; color: #fff; }
+/* White fills need dark lettering. */
+.light { color: #111 !important; }
+
 .pill:active, .ghost:active { transform: scale(0.95); }
 .pill:disabled { opacity: 0.6; cursor: progress; }
 

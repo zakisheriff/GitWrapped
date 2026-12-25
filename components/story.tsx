@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { INK } from "@/lib/gl/palette";
 import { Thermal } from "@/lib/gl/thermal";
@@ -95,7 +95,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.target as HTMLElement).closest("input")) return;
+      if ((event.target as HTMLElement).closest("input, .years")) return;
       const onControl = (event.target as HTMLElement).closest("button, a");
       if (["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !onControl)) {
         event.preventDefault();
@@ -130,7 +130,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
 
   const onPointerDown = (event: PointerEvent) => {
     dragged.current = false;
-    if (event.button !== 0 || (event.target as HTMLElement).closest("input")) return;
+    if (event.button !== 0 || (event.target as HTMLElement).closest("input, .years")) return;
     drag.current = { x: event.clientX, y: event.clientY, from: position.current, at: performance.now(), vertical: false };
   };
   const onPointerMove = (event: PointerEvent) => {
@@ -212,9 +212,9 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       </div>
 
       <header className="story-top">
-        <Link href="/" className="round" aria-label="Leave the story"><Back /></Link>
+        <GlassButton href="/" icon={<Back />} aria-label="Leave the story" />
         <span className="mark"><Mark /></span>
-        <button className="round" onClick={toggleSound} aria-pressed={sound} aria-label="Music"><Sound on={sound} /></button>
+        <GlassButton icon={<Sound on={sound} />} onClick={toggleSound} aria-pressed={sound} aria-label="Music" />
       </header>
 
       <footer className="story-bottom">
@@ -229,12 +229,12 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
         {isFinished && (
           <>
             {index < deck.length - 1 && (
-              <button className="next" onClick={() => go(index + 1)}><span>Next</span><i><Down /></i></button>
+              <div className="next"><span aria-hidden="true">Next</span><GlassButton size="lg" icon={<Down />} onClick={() => go(index + 1)} aria-label="Next" /></div>
             )}
             {chapter.share && (
-              <button className="pill" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
+              <GlassButton variant="filled" tint="#fff" size="lg" className="light" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
                 {sharing === "busy" ? "Drawing your card…" : sharing === "failed" ? "That failed. Try again" : "Share this story"}
-              </button>
+              </GlassButton>
             )}
           </>
         )}
