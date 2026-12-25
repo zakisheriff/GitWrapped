@@ -21,7 +21,7 @@
 .progress { width: min(100%, 27rem); height: 4px; margin-bottom: 20px; border-radius: 4px; background: #ffffff2e; overflow: hidden; }
 .progress i { display: block; height: 100%; border-radius: inherit; background: #fff; transform-origin: left; animation: fill linear both; }
 .next { justify-self: start; display: grid; justify-items: center; gap: 4px; color: #fff; font-size: 0.75rem; }
-.next span { padding: 1px 6px; border-radius: 5px; background: #1c1c1dc0; }
+.next > span { padding: 1px 6px; border-radius: 5px; background: #1c1c1dc0; }
 .next svg { animation: nudge 2.4s ease-in-out infinite; }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
