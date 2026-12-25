@@ -1,5 +1,6 @@
 import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { Backdrop } from "@/components/backdrop";
 import { Notice } from "@/components/notice";
 import { num } from "@/lib/format";
@@ -43,19 +44,22 @@ export default async function VersusPage({ params }: Props) {
   return (
     <main className="versus">
       <Backdrop scene="ripple" palette="lime" />
-      <h1 className="title">{score === 0 ? "It’s a draw. Merge already" : `@${score > 0 ? a.login : b.login} takes ${a.year}`}</h1>
-      <GlassCard padding="4px 8px" className="table-card"><table>
-        <thead><tr><th scope="col">@{a.login}</th><td /><th scope="col">@{b.login}</th></tr></thead>
-        <tbody>
-          {rows.map(([label, one, two]) => (
-            <tr key={label}>
-              <td data-won={one >= two}>{num(one)}</td>
-              <th scope="row">{label}</th>
-              <td data-won={two >= one}>{num(two)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table></GlassCard>
+      <GlassCard padding="0px" className="table-card">
+        <h1 className="title">{score === 0 ? "It’s a draw. Merge already" : `@${score > 0 ? a.login : b.login} takes ${a.year}`}</h1>
+        {/* The rows are laid out as grids, so the table parts are named for screen readers. */}
+        <table role="table" style={{ "--long": Math.max(a.login.length, b.login.length) + 1 } as CSSProperties}>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader">@{a.login}</th><td role="cell">vs</td><th role="columnheader">@{b.login}</th></tr></thead>
+          <tbody role="rowgroup">
+            {rows.map(([label, one, two]) => (
+              <tr key={label} role="row" style={{ "--share": one + two ? one / (one + two) : 0.5 } as CSSProperties}>
+                <td role="cell" data-won={one >= two}>{num(one)}</td>
+                <th role="rowheader">{label}</th>
+                <td role="cell" data-won={two >= one}>{num(two)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </GlassCard>
       <div className="row">
         <GlassButton href={`/${a.login}`} variant="filled" tint="#fff" className="light">Back to @{a.login}</GlassButton>
         <GlassButton href={`/${b.login}`}>See @{b.login}’s year</GlassButton>

@@ -1,4 +1,3 @@
-import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { SlideProps } from "../deck";
@@ -15,10 +14,9 @@ export function Versus({ wrapped }: SlideProps) {
   };
   return (
     <div className="center">
-      <h2 className="title">Settle it with a friend</h2>
-      <p className="note">Put your {wrapped.year} next to theirs.</p>
+      <h2 className="title">Settle it with @friend</h2>
       <form className="ask" onSubmit={compare}>
-        <HandleInput value={rival} onChange={setRival} placeholder="Their GitHub handle" label="Your friend’s GitHub handle" />
+        <HandleInput value={rival} onChange={setRival} placeholder="@friend" label="Your friend’s GitHub handle" />
         <Spectrum type="submit">Compare</Spectrum>
       </form>
     </div>

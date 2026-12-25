@@ -96,6 +96,10 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 .ask { display: flex; align-items: center; gap: 10px; width: min(100%, 26rem); }
 .ask > :first-child { flex: 1; min-width: 0; }
+@media (max-width: 480px) {
+  .ask { flex-direction: column; align-items: stretch; }
+  .ask > :first-child { flex: none; }
+}
 .ask input { user-select: text; -webkit-user-select: text; }
 
 @media (prefers-reduced-motion: reduce) {
