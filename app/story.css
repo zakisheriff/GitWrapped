@@ -33,8 +33,7 @@
 
 /* Guess */
 .answers { width: 100%; display: grid; gap: 10px; margin-top: 0.4rem; }
-.answers button { min-height: 52px; border-radius: 99px; background: #161617f2; box-shadow: inset 0 0 0 1.5px var(--ink); font-stretch: 125%; font-weight: 700; transition: background 0.2s, color 0.2s; }
-.answers button:active { background: var(--ink); color: #111; }
+.answers > * { width: 100%; font-stretch: 125%; font-weight: 700; }
 
 /* Languages */
 .chart { width: 100%; text-align: left; border-top: 1.5px solid color-mix(in srgb, var(--ink) 50%, transparent); }

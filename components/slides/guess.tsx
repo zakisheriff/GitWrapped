@@ -1,3 +1,4 @@
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useEffect, useState } from "react";
 import { num, percent } from "@/lib/format";
 import type { SlideProps } from "../deck";
@@ -38,7 +39,7 @@ export function Guess({ wrapped }: SlideProps) {
         <Beat show={phase >= 2}>
           <p className="note">What about this year?</p>
           <div className="answers">
-            {ANSWERS.map((answer) => <button key={answer} onClick={() => setGuess(answer)}>{answer}</button>)}
+            {ANSWERS.map((answer) => <GlassButton key={answer} size="lg" onClick={() => setGuess(answer)}>{answer}</GlassButton>)}
           </div>
         </Beat>
       </Beat>
