@@ -30,11 +30,11 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
 .title, .big, .huge, .lead, .year-mark, .wide { font-stretch: 125%; text-wrap: balance; }
-.title { font-size: clamp(1.5rem, 3.4svh + 0.2rem, 2.2rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; }
+.title { font-size: clamp(1.5rem, 3.4vh + 0.2rem, 2.2rem); font-size: clamp(1.5rem, 3.4svh + 0.2rem, 2.2rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; }
 .title.small { font-size: 1.25rem; }
 .title strong { font-weight: 900; color: #fff; }
-.big { font-size: clamp(2rem, 5.2svh, 3.2rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
-.huge { font-size: clamp(3.6rem, min(17vw, 13svh), 7.5rem); font-weight: 900; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.big { font-size: clamp(2rem, 5.2vh, 3.2rem); font-size: clamp(2rem, 5.2svh, 3.2rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
+.huge { font-size: clamp(3.6rem, min(17vw, 13vh), 7.5rem); font-size: clamp(3.6rem, min(17vw, 13svh), 7.5rem); font-weight: 900; line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .lead { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .note { font-size: 1rem; line-height: 1.4; max-width: 21rem; margin-inline: auto; text-wrap: balance; }
 .note strong { font-weight: 800; }
@@ -43,8 +43,9 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* Film grain inside the letters, to match the waves behind them. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .title, .big, .huge, .year-mark, .title strong {
-    background: url("/grain.svg") 0 0 / 150px, var(--fill, var(--ink));
-    background-blend-mode: overlay;
+    background-color: var(--fill, var(--ink));
+    background-image: url("/grain.svg");
+    background-size: 150px;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -56,21 +57,22 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .year-mark { padding-inline: 0.2em; margin-inline: -0.2em; }
 }
 @media (forced-colors: active) {
-  .title, .big, .huge, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
+  .title, .big, .huge, .year-mark, .title strong, .wheel i, .comma i { background: none; -webkit-text-fill-color: currentColor; }
 }
 
-/* Rolling numbers. Each digit sits on a wheel and works out its own place from the wheel's turn. */
-@property --at { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Rolling numbers. Each digit sits on a wheel driven in JS so every phone renders all digits cleanly. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .roll.roll { background: none; -webkit-text-fill-color: currentColor; --roll: cubic-bezier(0.22, 1, 0.3, 1); }
 .wheels { display: flex; justify-content: center; }
 .wheel, .comma { position: relative; display: block; height: 1.6em; margin-block: -0.3em; line-height: 1.6; width: 0; opacity: 0; transition: width calc(var(--time) * 0.6) var(--roll), opacity calc(var(--time) * 0.4); }
-.wheel { transition: width calc(var(--time) * 0.6) var(--roll), opacity calc(var(--time) * 0.4), --at var(--time) var(--roll); }
 .wheel[data-on="true"] { width: calc(1ch - 0.03em); opacity: 1; }
 .comma[data-on="true"] { width: 0.27em; opacity: 1; }
-.wheel i, .comma i { position: absolute; inset: 0 -0.08em; display: block; text-align: center; font-style: normal; background: url("/grain.svg") 0 0 / 150px, var(--fill, var(--ink)); background-blend-mode: overlay; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.wheel i { --off: calc(mod(var(--digit) - var(--at) + 5, 10) - 5); transform: translateY(calc(clamp(-1, var(--off), 1) * 0.75em)); opacity: calc(1 - max(var(--off), -1 * var(--off))); }
-@supports not (transform: translateY(calc(mod(1, 2) * 1em))) { .wheel i:not([data-now="true"]) { opacity: 0; } }
+.wheel i, .comma i { position: absolute; inset: 0 -0.08em; display: block; text-align: center; font-style: normal; color: var(--fill, var(--ink)); }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .wheel i, .comma i { background-color: var(--fill, var(--ink)); background-image: url("/grain.svg"); background-size: 150px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+}
+.wheel i { opacity: 0; transform: translate3d(0, 0, 0); will-change: transform, opacity; }
+.wheel i[data-now="true"] { opacity: 1; }
 
 /* White fills need dark lettering. */
 .light { color: #111 !important; }
@@ -131,5 +133,5 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .avatar { display: grid; place-items: center; width: var(--pic, 5rem); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #2b2b2e; box-shadow: 0 0 0 3px #ffffff38; color: #fff; font-stretch: 125%; font-weight: 900; font-size: 2rem; }
 .avatar > * { grid-area: 1 / 1; }
 .avatar > img { width: 100%; height: 100%; object-fit: cover; }
-.avatar.large { --pic: clamp(5.5rem, 15svh, 8rem); box-shadow: 0 0 0 4px var(--ink); margin-bottom: 0.6rem; }
-.avatar[data-won="true"] { box-shadow: 0 0 0 4px var(--ink), 0 0 34px color-mix(in srgb, var(--ink) 45%, transparent); }
+.avatar.large { --pic: clamp(5.5rem, 15vh, 8rem); --pic: clamp(5.5rem, 15svh, 8rem); box-shadow: 0 0 0 4px var(--ink); margin-bottom: 0.6rem; }
+.avatar[data-won="true"] { box-shadow: 0 0 0 4px var(--ink), 0 0 34px rgba(157, 151, 247, 0.45); box-shadow: 0 0 0 4px var(--ink), 0 0 34px color-mix(in srgb, var(--ink) 45%, transparent); }

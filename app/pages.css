@@ -1,6 +1,6 @@
-.landing, .notice { position: relative; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
+.landing, .notice { position: relative; min-height: 100vh; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
 /* Pinned to the top, so the wordmark holds still while the form grows. */
-.landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 17svh; transition: color 0.6s; }
+.landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 17vh; padding-top: 17svh; transition: color 0.6s; }
 .landing .themes { margin-top: 0.4rem; }
 /* The gap for the friend opens sideways on wide screens and downwards on phones. The fields never
    change size: their glass edge is drawn for one width and smears if it is stretched. */
@@ -35,7 +35,7 @@
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 /* The shader paints the wordmark into this box. The text stays hidden unless it cannot, so it never flashes on a refresh. */
 main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4vw, 40px); right: clamp(20px, 4vw, 40px); }
-.landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
+.landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33vh, 44vw), 20rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4vh, 2.5rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
 .landing h1 span { opacity: 0; }
 .landing h1[data-plain] span { opacity: 1; }
 @media (scripting: none) { .landing h1 span { opacity: 1; } }
@@ -46,7 +46,7 @@ main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4
 .loading .atom { height: 56px; animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { from { transform: scale(0.85); opacity: 0.5; } }
 
-.versus { position: relative; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
+.versus { position: relative; min-height: 100vh; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
 .versus > *:not(.backdrop) { position: relative; }
 .versus { grid-template-columns: minmax(0, 1fr); }
 .table-card { width: min(100%, 34rem); background: #1c1c1de0; }
@@ -62,7 +62,7 @@ main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4
 .versus tbody th { font-size: 0.88rem; font-weight: 600; color: #fff; }
 /* The two of them face to face, with the winner lit up. */
 .ring { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 5vw, 3.4rem); padding: 2.4rem 1.2rem 0; }
-.ring > i { position: absolute; left: 50%; top: calc(2.4rem + var(--pic) / 2); translate: -50% -50%; font-style: normal; font-stretch: 125%; font-weight: 900; font-size: 1.1rem; color: #fff; }
+.ring > i { position: absolute; left: 50%; top: calc(2.4rem + var(--pic) / 2); transform: translate(-50%, -50%); font-style: normal; font-stretch: 125%; font-weight: 900; font-size: 1.1rem; color: #fff; }
 .ring, .corner { --pic: clamp(5.4rem, 24vw, 7.5rem); }
 .corner { position: relative; display: grid; justify-items: center; gap: 0.8rem; color: #fff; text-decoration: none; animation: arrive 0.9s var(--out) backwards; }
 .corner:nth-child(2) { animation-delay: 0.12s; }

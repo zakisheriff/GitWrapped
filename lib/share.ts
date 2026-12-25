@@ -46,7 +46,7 @@ export function shareSpec(kind: ShareKind, w: Wrapped): ShareSpec {
     case "status":
       return {
         scene: "glow", palette: "violet", eyebrow: "My commit status", headline: w.status.title,
-        note: w.status.line.replaceAll("**", ""),
+        note: w.status.line.replace(/\*\*/g, ""),
       };
     case "peak":
       return {

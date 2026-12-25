@@ -6,10 +6,10 @@ import { INK } from "@/lib/gl/palette";
 import { Thermal } from "@/lib/gl/thermal";
 import { shareSpec, type ShareKind } from "@/lib/share";
 import { shareImage, shareOrSave } from "@/lib/share-image";
-import { Soundtrack } from "@/lib/sound";
+import { nextTrackIndex, Soundtrack, TRACKS } from "@/lib/sound";
 import type { Wrapped } from "@/lib/types";
 import { buildDeck } from "./deck";
-import { Back, Down, Mark, Sound } from "./icons";
+import { Back, Down, Equalizer, Mark, Sound } from "./icons";
 import { reducedMotion, SlideContext } from "./slide";
 import { Spectrum } from "./spectrum";
 import { Swap } from "./swap";
@@ -37,7 +37,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   const [released, setReleased] = useState<ReadonlySet<number>>(new Set());
   // The chapter on its way out keeps its content until it is off the screen.
   const [leaving, setLeaving] = useState<number | null>(null);
-  const [sound, setSound] = useState(false);
+  const [trackIndex, setTrackIndex] = useState<number | null>(null);
   const [sharing, setSharing] = useState<"idle" | "busy" | "failed">("idle");
 
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -190,11 +190,12 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     go(Math.round(start.from) + (Math.abs(moved) > 0.18 || quick ? Math.sign(moved) : 0), SWIPE);
   };
 
-  const toggleSound = () => {
+  const cycleSound = () => {
     soundtrack.current ??= new Soundtrack();
-    if (sound) soundtrack.current.stop();
-    else void soundtrack.current.start();
-    setSound(!sound);
+    const next = nextTrackIndex(trackIndex);
+    if (next === null) soundtrack.current.stop();
+    else soundtrack.current.play(TRACKS[next]);
+    setTrackIndex(next);
   };
 
   const share = useCallback(async (kind: ShareKind) => {
@@ -250,7 +251,18 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       <header className="story-top">
         <GlassButton href="/" icon={<Back />} aria-label="Leave the story" />
         <a className="mark" href="https://theatom.lk" target="_blank" rel="noopener" aria-label="The Atom"><Mark /></a>
-        <GlassButton icon={<Sound on={sound} />} onClick={toggleSound} aria-pressed={sound} aria-label="Music" />
+        {trackIndex === null ? (
+          <GlassButton icon={<Sound on={false} />} onClick={cycleSound} aria-label="Play music" />
+        ) : (
+          <GlassButton
+            className="music-toggle"
+            icon={<Equalizer on />}
+            onClick={cycleSound}
+            aria-label={`Music: ${TRACKS[trackIndex].label}. ${trackIndex + 1 < TRACKS.length ? "Tap for next song" : "Tap to turn off"}`}
+          >
+            {TRACKS[trackIndex].label}
+          </GlassButton>
+        )}
       </header>
 
       <footer className="story-bottom">

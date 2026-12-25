@@ -57,7 +57,7 @@ export function TimeMachine({ wrapped }: SlideProps) {
                 onChange={(value) => visit(Math.round(value))}
                 aria-label="Choose a year" aria-valuetext={String(years[chosen].year)}
               />
-              <p className="ends"><span>{years[0].year}</span><span>{years.at(-1)!.year}</span></p>
+              <p className="ends"><span>{years[0].year}</span><span>{years[years.length - 1].year}</span></p>
             </>
           )}
         </div>

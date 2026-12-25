@@ -10,4 +10,11 @@ export const Sound = ({ on }: { on: boolean }) => (
     {on ? <path d="M15.500 9a4.500 4.500 0 0 1 0 6m2.500-8.500a8 8 0 0 1 0 11" {...line} /> : <path d="m16 9.500 5 5m0-5-5 5" {...line} />}
   </svg>
 );
+export const Equalizer = ({ on }: { on: boolean }) => (
+  <span className="eq" data-on={on} aria-hidden="true">
+    <i />
+    <i />
+    <i />
+  </span>
+);
 export const Cross = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10m0-10L7 17" {...line} /></svg>;
