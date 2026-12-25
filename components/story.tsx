@@ -70,7 +70,8 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     const surface = canvas.current!;
     const thermal = Thermal.create(surface);
     const still = reducedMotion();
-    const levels = deck.map(() => 0);
+    // Each chapter warms up once. After that it keeps flowing, so scrolling back never restarts it.
+    const levels = deck.map<number>((_, slide) => (slide ? 0.12 : 0));
     let travel = 40;
     let pace = CRUISE;
     let frame = 0;
@@ -100,7 +101,6 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       track.current!.style.transform = `translate3d(0, ${-at * 100}%, 0)`;
       levels.forEach((level, slide) => {
         if (slide === current.current) levels[slide] = still ? 1 : level + (1 - level) * (1 - Math.exp(-elapsed * 1.7));
-        else if (Math.abs(slide - at) >= 1) levels[slide] = 0.12;
       });
       const jumping = now < jump.current.until;
       pace += ((jumping ? JUMP * jump.current.way : CRUISE) - pace) * (1 - Math.exp(-elapsed * (jumping ? 5 : 2.6)));

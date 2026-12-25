@@ -11,7 +11,7 @@
 .friend > div > span { flex: none; width: 2.75rem; text-align: center; }
 .friend > div > :last-child { flex: none; width: var(--field); }
 [data-versus="true"] > .friend { width: calc(var(--field) + 2.75rem); opacity: 1; visibility: visible; clip-path: inset(-40px); transition: width var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
-.duel > .spectrum { flex: none; margin-left: 12px; }
+.duel .spectrum { flex: none; margin-left: 12px; }
 @media (max-width: 760px) {
   .duel { --field: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; width: min(100%, 25rem); }
   .friend, [data-versus="true"] > .friend { display: grid; width: 100%; }
@@ -19,7 +19,7 @@
   [data-versus="true"] > .friend { grid-template-rows: 1fr; transition: grid-template-rows var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
   .friend > div { flex-direction: column; min-height: 0; }
   .friend > div > span { width: auto; padding: 6px 0; }
-  .duel > .spectrum { margin: 12px 0 0; }
+  .duel .spectrum { margin: 12px 0 0; }
 }
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 /* The shader paints the wordmark into this box. The text stays hidden unless it cannot, so it never flashes on a refresh. */

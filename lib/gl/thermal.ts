@@ -57,14 +57,15 @@ float tunnel(vec2 q){
     float l = float(layer), count = 13. + l * 6.;
     float cell = floor(angle * count), offset = fract(angle * count) - .5;
     float h = hash(vec2(cell, l * 7.3));
-    float flight = h * 5. + travel * (.13 + h * .12);
+    float flight = h * 5. + travel * (.105 + h * .097);
     float head = fract(flight);
     // Every new streak picks a new lane, so a fast flight never repeats itself.
     float lane = hash(vec2(cell + 3.1, l * 5.7 + mod(floor(flight), 97.)));
-    float radius = head * head * 1.3;
+    // Flies well past the corners, so the whole tail is off the page before the streak starts again.
+    float radius = head * head * 2.;
     float tail = (.28 + .3 * rush) * head + .02;
     float body = smoothstep(radius - tail, radius, r) * (1. - smoothstep(radius, radius + .025, r));
-    f += body * bump(offset - (lane - .5) * .4, (.05 + .11 * head) * (1. - .3 * rush)) * step(.35 - .15 * rush, lane);
+    f += body * bump(offset - (lane - .5) * .4, (.05 + .11 * head) * (1. - .3 * rush)) * smoothstep(0., .12, lane - .22 + .17 * rush);
   }
   // The middle stays dark behind the type, and opens up while we fly.
   float open = smoothstep(mix(.1, .0, rush), mix(.5, .16, rush), r);
