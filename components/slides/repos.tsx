@@ -1,3 +1,4 @@
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { plural } from "@/lib/format";
 import type { SlideProps } from "../deck";
@@ -70,8 +71,8 @@ export function Repos({ wrapped }: SlideProps) {
           </button>
         </div>
         <div className="deck-foot">
-          {!ripped ? <button className="ghost" onClick={rip}>Rip it open</button>
-            : top > 0 ? <button className="ghost" onClick={next}>Next card</button>
+          {!ripped ? <GlassButton onClick={rip}>Rip it open</GlassButton>
+            : top > 0 ? <GlassButton onClick={next}>Next card</GlassButton>
             : <p className="note">Tap the card to flip it</p>}
         </div>
       </Beat>
