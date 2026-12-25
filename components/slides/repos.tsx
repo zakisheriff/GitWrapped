@@ -2,12 +2,14 @@ import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { plural } from "@/lib/format";
 import type { SlideProps } from "../deck";
+import { useStill } from "../heat";
 import { RepoCard } from "../repo-card";
 import { Beat, usePhase, useSlide } from "../slide";
 
 export function Repos({ wrapped }: SlideProps) {
   const { release } = useSlide();
   const phase = usePhase(200, 1000, 2500);
+  const foil = useStill({ scene: "ripple", palette: "violet", time: 24 }, 0);
   const cards = wrapped.repos.slice(0, 5);
   const totalCommits = wrapped.repos.reduce((sum, { commits }) => sum + commits, 0);
   const [ripped, setRipped] = useState(false);
@@ -50,7 +52,7 @@ export function Repos({ wrapped }: SlideProps) {
         <Beat show={phase >= 2}><p className="note">{cards.length > 1 ? "The favourites are sealed inside." : "It’s sealed inside."}</p></Beat>
       </Beat>
       <Beat show={phase >= 3} className="rise">
-        <p key={ripped ? top : "sealed"} className="title small fresh">{ripped ? (top === 0 ? "Your top repo" : `#${top + 1}`) : "\u00a0"}</p>
+        <p key={`title-${ripped ? top : "sealed"}`} className="title small fresh">{ripped ? (top === 0 ? "Your top repo" : `#${top + 1}`) : "\u00a0"}</p>
         <div className="deck" {...swipe}>
           {cards.map((repo, index) => (
             <button
@@ -65,12 +67,12 @@ export function Repos({ wrapped }: SlideProps) {
               <RepoCard repo={repo} rank={index + 1} year={wrapped.year} totalCommits={totalCommits} flipped={index === top && flipped} />
             </button>
           ))}
-          <button className="pack" data-ripped={ripped} inert={ripped} onClick={() => { if (!swiped.current) rip(); }} aria-label="Rip open the card pack">
+          <button className="pack" style={{ "--art": foil } as CSSProperties} data-ripped={ripped} inert={ripped} onClick={() => { if (!swiped.current) rip(); }} aria-label="Rip open the card pack">
             <span className="pack-tear" />
-            <span className="pack-body"><b>Your Top {cards.length} {cards.length === 1 ? "Repo" : "Repos"}</b><i>Git Wrapped {wrapped.year}</i></span>
+            <span className="pack-body"><b className="title">Your Top {cards.length} {cards.length === 1 ? "Repo" : "Repos"}</b><i>Git Wrapped {wrapped.year}</i></span>
           </button>
         </div>
-        <div className="deck-foot fresh" key={!ripped ? "sealed" : top > 0 ? "open" : "last"}>
+        <div className="deck-foot fresh" key={`foot-${!ripped ? "sealed" : top > 0 ? "open" : "last"}`}>
           {!ripped ? <GlassButton onClick={rip}>Rip it open</GlassButton>
             : top > 0 ? <GlassButton onClick={next}>Next card</GlassButton>
             : <p className="note">Tap the card to flip it</p>}
