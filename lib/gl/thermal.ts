@@ -72,7 +72,7 @@ float portal(vec2 q){
 // Barely there. For chapters where something else is the star.
 float glow(vec2 q){
   float a = noise(q * 1.6 + time * .08), b = noise(q * 1.6 - time * .07 + 20.);
-  return (a * smoothstep(.1, .75, length(q - vec2(.3, .3))) + b * smoothstep(.1, .75, length(q + vec2(.3, .2)))) * .2;
+  return (a + b) * .5 * smoothstep(.22, .75, length(q)) * smoothstep(.35, .75, max(a, b)) * .3;
 }
 float field(float scene, vec2 q){
   if (scene < .5) return ripple(q);
