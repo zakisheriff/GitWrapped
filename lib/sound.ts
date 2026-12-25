@@ -1,18 +1,19 @@
-/** Story soundtrack player backed by mastered original loops played through HTMLAudioElement. */
+/** Story soundtrack player for the original songs that scripts/make-music.py composes. */
 
 export type Track = {
-  readonly id: "chill-lofi" | "techno-house" | "acoustic-indie";
+  readonly id: "night-drive" | "disco-house" | "liquid-dnb" | "sunset-lofi";
   readonly label: string;
   readonly src: string;
 };
 
 export const TRACKS: readonly Track[] = [
-  { id: "chill-lofi", label: "Chill Lofi", src: "/music/chill-lofi.mp3" },
-  { id: "techno-house", label: "Techno House", src: "/music/techno-house.mp3" },
-  { id: "acoustic-indie", label: "Acoustic Indie", src: "/music/acoustic-indie.mp3" },
+  { id: "night-drive", label: "Night Drive", src: "/music/night-drive.mp3" },
+  { id: "disco-house", label: "Disco House", src: "/music/disco-house.mp3" },
+  { id: "liquid-dnb", label: "Liquid DnB", src: "/music/liquid-dnb.mp3" },
+  { id: "sunset-lofi", label: "Sunset Lofi", src: "/music/sunset-lofi.mp3" },
 ];
 
-/** Cycles Off -> Chill Lofi -> Techno House -> Acoustic Indie -> Off. */
+/** Cycles Off -> every song in order -> Off. */
 export function nextTrackIndex(current: number | null): number | null {
   if (current === null) return 0;
   return current + 1 < TRACKS.length ? current + 1 : null;

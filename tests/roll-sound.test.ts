@@ -42,13 +42,12 @@ describe("Roll wheel math", () => {
 describe("Soundtrack tracks", () => {
   it("cycles cleanly through all tracks and back to off", () => {
     expect(nextTrackIndex(null)).toBe(0);
-    expect(nextTrackIndex(0)).toBe(1);
-    expect(nextTrackIndex(1)).toBe(2);
-    expect(nextTrackIndex(2)).toBeNull();
+    TRACKS.slice(1).forEach((_, at) => expect(nextTrackIndex(at)).toBe(at + 1));
+    expect(nextTrackIndex(TRACKS.length - 1)).toBeNull();
   });
 
   it("points to mastered audio files that exist in public/", () => {
-    expect(TRACKS.length).toBe(3);
+    expect(TRACKS.length).toBe(4);
     for (const track of TRACKS) {
       const filePath = join(process.cwd(), "public", track.src.replace(/^\//, ""));
       expect(existsSync(filePath)).toBe(true);
