@@ -8,6 +8,8 @@ const cheer = (value: number) =>
 export function Tally({ wrapped }: SlideProps) {
   const phase = usePhase(200, 900, 2500, 5000);
   const value = useCount(wrapped.total, phase >= 3, 2400);
+  // Private work counts towards the total, but GitHub only says how much there was.
+  const hidden = wrapped.total - wrapped.commits - wrapped.pullRequests - wrapped.reviews - wrapped.issues;
   return (
     <div className="stack center">
       <Beat show={phase >= 1 && phase < 3}>
@@ -21,6 +23,7 @@ export function Tally({ wrapped }: SlideProps) {
         <Beat show={phase >= 4}>
           <p className="note">
             {plural(wrapped.commits, "commit")}, {plural(wrapped.pullRequests, "pull request")}, {plural(wrapped.reviews, "review")} and {plural(wrapped.issues, "issue")}.
+            {hidden > wrapped.total * 0.05 && ` The other ${num(hidden)} happened in private.`}
           </p>
         </Beat>
       </Beat>
