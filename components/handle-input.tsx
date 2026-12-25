@@ -4,7 +4,8 @@ import { GlassInput } from "@zakisheriff/liquid-glass";
 
 type Props = { value: string; onChange: (value: string) => void; placeholder: string; label: string; required?: boolean };
 
-export const cleanHandle = (value: string) => encodeURIComponent(value.trim().replace(/^@/, ""));
+/** GitHub names never have spaces, so any that were typed or pasted are dropped. */
+export const cleanHandle = (value: string) => encodeURIComponent(value.replace(/\s/g, "").replace(/^@/, ""));
 
 /**
  * Looks someone up, never signs anyone in. Browsers guess "login" from the word
