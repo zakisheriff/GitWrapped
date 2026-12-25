@@ -1,7 +1,6 @@
 "use client";
 
 import { GlassButton } from "@zakisheriff/liquid-glass";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { INK } from "@/lib/gl/palette";
 import { takeStage } from "@/lib/gl/stage";
@@ -10,7 +9,8 @@ import { shareImage, shareOrSave } from "@/lib/share-image";
 import { nextTrackIndex, Soundtrack, TRACKS } from "@/lib/sound";
 import type { Wrapped } from "@/lib/types";
 import { buildDeck } from "./deck";
-import { Back, Down, Mark } from "./icons";
+import { HomeButton } from "./home-button";
+import { Down, Mark } from "./icons";
 import { MusicButton } from "./music-button";
 import { reducedMotion, SlideContext } from "./slide";
 import { Spectrum } from "./spectrum";
@@ -160,15 +160,6 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
 
   useEffect(() => () => soundtrack.current?.dispose(), []);
 
-  // Home is fetched while the story plays, so leaving never has to wait for it.
-  const router = useRouter();
-  useEffect(() => {
-    const fetchHome = () => router.prefetch("/", { kind: "full" });
-    fetchHome();
-    const timer = setInterval(fetchHome, 4 * 60_000);
-    return () => clearInterval(timer);
-  }, [router]);
-
   const onPointerDown = (event: PointerEvent) => {
     dragged.current = false;
     if (event.button !== 0 || (event.target as HTMLElement).closest("input, .years")) return;
@@ -258,7 +249,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       </div>
 
       <header className="story-top">
-        <GlassButton href="/" icon={<Back />} aria-label="Leave the story" />
+        <HomeButton label="Leave the story" />
         <a className="mark" href="https://theatom.lk" target="_blank" rel="noopener" aria-label="The Atom"><Mark /></a>
         <MusicButton track={trackIndex} onClick={cycleSound} />
       </header>
