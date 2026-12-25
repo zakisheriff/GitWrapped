@@ -23,11 +23,13 @@ export default async function VersusPage({ params }: Props) {
   const [a, b] = result;
   const rows: Array<[string, number, number]> = [
     ["Contributions", a.total, b.total],
+    ["Commits", a.commits, b.commits],
     ["Longest streak", a.streak.length, b.streak.length],
     ["Active days", a.activeDays, b.activeDays],
     ["Best day", a.peakDay.count, b.peakDay.count],
     ["Pull requests", a.pullRequests, b.pullRequests],
     ["Reviews", a.reviews, b.reviews],
+    ["Stars", a.stars, b.stars],
     ["Languages", a.languages.length, b.languages.length],
   ];
   const score = rows.reduce((sum, [, one, two]) => sum + Math.sign(one - two), 0);

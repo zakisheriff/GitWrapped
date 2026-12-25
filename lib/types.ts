@@ -50,6 +50,8 @@ export type Wrapped = {
   reviews: number;
   repos: Repo[];
   repoCount: number;
+  /** Stars on the reader's own repos that they pushed to this year. */
+  stars: number;
   languages: Language[];
   streak: Streak;
   peakDay: Day;
