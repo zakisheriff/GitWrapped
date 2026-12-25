@@ -9,7 +9,7 @@ import "./pages.css";
 import "./story.css";
 import "./blog.css";
 
-const mona = Mona_Sans({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-mona" });
+const mona = Mona_Sans({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-mona", display: "block" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -25,9 +25,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#1c1c1d", viewportFit: "cover" };
 
+/** Safari can paint before the stylesheets arrive. Until they do, show the dark page and nothing else, for 3 seconds at most. */
+const FIRST_PAINT = "html{background:#1c1c1d;color-scheme:dark}body{opacity:0;animation:unveil 0s 3s forwards}@keyframes unveil{to{opacity:1}}";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" className={mona.variable}>
+      <head><style dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} /></head>
       <body><SoftLinks />{children}</body>
     </html>
   );

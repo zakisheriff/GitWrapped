@@ -26,9 +26,12 @@ export function Backdrop(props: Props) {
   useEffect(() => {
     const surface = canvas.current!;
     const thermal = Thermal.create(surface);
-    if (!thermal) return;
-    const still = reducedMotion();
     const slot = document.querySelector<HTMLElement>("[data-wordmark]");
+    if (!thermal) {
+      if (slot) slot.dataset.plain = "true";
+      return;
+    }
+    const still = reducedMotion();
     const lettering = document.createElement("canvas");
     const family = getComputedStyle(document.body).fontFamily;
     let shown = wanted.current;
@@ -57,7 +60,6 @@ export function Backdrop(props: Props) {
       const cap = drawWordmark(lettering, at, lockup, year, family) / surface.height;
       const size = { cap, reach: at.height / 2 / surface.height + cap * 0.3 };
       thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5, size, lockup, shown.palette);
-      slot.dataset.drawn = "true";
     };
     const draw = (now: number) => {
       const elapsed = Math.min((now - last) / 1000, 0.25);
@@ -94,7 +96,6 @@ export function Backdrop(props: Props) {
     return () => {
       live = false;
       refresh.current = () => {};
-      if (slot) delete slot.dataset.drawn;
       cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
       thermal.dispose();
