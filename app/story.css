@@ -110,7 +110,7 @@
 
 /* Share cards */
 .gallery { width: 100%; }
-.rail { width: 100vw; display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; padding: 6px calc(50vw - min(66vw, 31svh) / 2); }
+.rail { width: 100vw; margin-inline: calc(50% - 50vw); display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x; scrollbar-width: none; padding: 6px calc(50vw - min(66vw, 31svh) / 2); }
 .rail::-webkit-scrollbar { display: none; }
 .shot { flex: none; width: min(66vw, 31svh); aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; scroll-snap-align: center; background: #111113; opacity: 0.45; transform: scale(0.93); transition: opacity 0.4s, transform 0.5s var(--out); }
 .shot[data-on="true"] { opacity: 1; transform: none; box-shadow: 0 0 0 1px #ffffff38; }
