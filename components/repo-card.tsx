@@ -2,6 +2,7 @@ import { Fragment, type CSSProperties } from "react";
 import { num, percent, shortDate } from "@/lib/format";
 import { INK, type Palette } from "@/lib/gl/palette";
 import type { Scene } from "@/lib/gl/thermal";
+import { SITE } from "@/lib/site";
 import type { Repo } from "@/lib/types";
 import { useStill } from "./heat";
 
@@ -27,9 +28,9 @@ function Name({ children }: { children: string }) {
   );
 }
 
-type Props = { repo: Repo; rank: number; year: number; totalCommits: number; flipped: boolean };
+type Props = { repo: Repo; rank: number; totalCommits: number; flipped: boolean };
 
-export function RepoCard({ repo, rank, year, totalCommits, flipped }: Props) {
+export function RepoCard({ repo, rank, totalCommits, flipped }: Props) {
   const { scene, palette, from } = LOOKS[(rank - 1) % LOOKS.length];
   const art = useStill({ scene, palette, time: 20 + (seedOf(`${repo.owner}/${repo.name}`) % 900) / 10, from }, rank);
   const starred = repo.stars > 0;
@@ -41,7 +42,7 @@ export function RepoCard({ repo, rank, year, totalCommits, flipped }: Props) {
           <div><dt>Commits</dt><dd>{num(repo.commits)}</dd></div>
           {starred ? <div><dt>Stars</dt><dd>{num(repo.stars)}</dd></div> : <div><dt>Language</dt><dd>{repo.language ?? "None"}</dd></div>}
         </dl>
-        <footer><span>Git Wrapped {year}</span><span>#{rank}</span></footer>
+        <footer><span>{SITE.name}</span><span>#{rank}</span></footer>
       </div>
       <div className="face back" aria-hidden={!flipped}>
         <Name>{repo.name}</Name>
@@ -52,7 +53,7 @@ export function RepoCard({ repo, rank, year, totalCommits, flipped }: Props) {
           <div><dt>Owner</dt><dd>{repo.owner}</dd></div>
           <div><dt>Commit share</dt><dd>{percent(totalCommits ? repo.commits / totalCommits : 0)}</dd></div>
         </dl>
-        <footer><span>Git Wrapped {year}</span><span>#{rank}</span></footer>
+        <footer><span>{SITE.name}</span><span>#{rank}</span></footer>
       </div>
     </div>
   );

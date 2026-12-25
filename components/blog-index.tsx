@@ -33,7 +33,7 @@ export function BlogIndex() {
 
       <nav className="blog-nav" aria-label="Blog navigation">
         <GlassButton href="/" variant="clear" size="sm">
-          Git Wrapped
+          Git Wrapped by The Atom
         </GlassButton>
         <div className="row">
           <GlassButton href="/demo" variant="clear" size="sm">

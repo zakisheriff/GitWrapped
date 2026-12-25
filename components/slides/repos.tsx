@@ -1,6 +1,7 @@
 import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { percent, plural } from "@/lib/format";
+import { SITE } from "@/lib/site";
 import type { SlideProps } from "../deck";
 import { useStill } from "../heat";
 import { RepoCard } from "../repo-card";
@@ -93,7 +94,7 @@ export function Repos({ wrapped }: SlideProps) {
               aria-label={`${repo.name}. Flip card`}
               onClick={() => { if (!swiped.current) setFlipped(!flipped); }}
             >
-              <RepoCard repo={repo} rank={index + 1} year={wrapped.year} totalCommits={totalCommits} flipped={index === top && flipped} />
+              <RepoCard repo={repo} rank={index + 1} totalCommits={totalCommits} flipped={index === top && flipped} />
             </button>
           ))}
           {top === 0 && reveal === "shown" && SPARKS.map(([x, y, size], index) => (
@@ -101,7 +102,7 @@ export function Repos({ wrapped }: SlideProps) {
           ))}
           <button className="pack" style={{ "--art": foil } as CSSProperties} data-ripped={ripped} inert={ripped} onClick={() => { if (!swiped.current) rip(); }} aria-label="Rip open the card pack">
             <span className="pack-tear" />
-            <span className="pack-body"><b className="title">Your Top {cards.length} {cards.length === 1 ? "Repo" : "Repos"}</b><i>Git Wrapped {wrapped.year}</i></span>
+            <span className="pack-body"><b className="title">Your Top {cards.length} {cards.length === 1 ? "Repo" : "Repos"}</b><i>{SITE.name}</i></span>
           </button>
         </div>
         <div className="deck-foot fresh" key={`foot-${!ripped ? "sealed" : top > 0 ? "open" : reveal === "shown" ? "last" : "drumroll"}`}>

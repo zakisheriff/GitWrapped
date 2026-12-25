@@ -1,6 +1,7 @@
 import { INK } from "./gl/palette";
 import { Thermal } from "./gl/thermal";
 import { num } from "./format";
+import { SITE } from "./site";
 import type { ShareSpec } from "./share";
 import type { Duel } from "./versus";
 
@@ -111,7 +112,9 @@ async function startCard(spec: Pick<ShareSpec, "scene" | "palette">) {
     context.fillStyle = "#fff";
     context.textAlign = "center";
     context.font = wide(900, 40);
-    context.fillText(`Git Wrapped ${year}`, WIDTH / 2, HEIGHT - 110);
+    context.fillText(SITE.name, WIDTH / 2, HEIGHT - 128);
+    context.font = wide(700, 34);
+    context.fillText(String(year), WIDTH / 2, HEIGHT - 76);
     addGrain(context);
     base.drawImage(lettering, 0, 0);
     // toBlob waits for the page to go idle, which an animated page never does.
