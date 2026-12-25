@@ -350,9 +350,9 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
   {
-    slug: "no-accounts-no-database-no-tracking",
-    title: "No Accounts, No Database, No Tracking",
-    subtitle: "Why Git Wrapped runs completely statelessly and forgets your data the moment you close the tab.",
+    slug: "no-accounts-no-database",
+    title: "No Accounts, No Database",
+    subtitle: "Why Git Wrapped has nothing to sign up for, and the one thing it does count.",
     category: "Engineering",
     publishedAt: "2026-12-13",
     palette: "lime",
@@ -367,7 +367,8 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Stateless by architecture",
         paragraphs: [
-          "There is no database in this repository, no user table, and no analytics tracker following you between slides. Theme preference is the only thing saved—and it lives solely in your browser’s `localStorage`.",
+          "There is no database in this repository, and no user table. Theme preference is the only thing saved in your browser, and it stays there, in `localStorage`.",
+          "Page visits are counted with Vercel Web Analytics, so we know how many people stop by and which pages they open. It uses no cookies.",
           "Your GitHub token, whether provided via `.env.local` or your local `gh auth` CLI during development, never leaves the server.",
         ],
       },

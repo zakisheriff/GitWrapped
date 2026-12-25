@@ -104,6 +104,9 @@ Git Wrapped picks out **the moments that mattered** and tells them one at a time
 - **Token Stays on the Server**  
   It is never sent to the browser.
 
+- **Visits Are Counted**  
+  Vercel Web Analytics counts page visits, without cookies.
+
 ---
 
 ## 📁 Project Structure
