@@ -54,12 +54,13 @@ export function Backdrop(props: Props) {
       placed = key;
       lettering.width = surface.width;
       lettering.height = surface.height;
-      drawWordmark(lettering, at, lockup, year, family);
-      thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5, lockup, shown.palette);
+      const cap = drawWordmark(lettering, at, lockup, year, family) / surface.height;
+      const size = { cap, reach: at.height / 2 / surface.height + cap * 0.3 };
+      thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5, size, lockup, shown.palette);
       slot.dataset.drawn = "true";
     };
     const draw = (now: number) => {
-      const elapsed = Math.min((now - last) / 1000, 0.1);
+      const elapsed = Math.min((now - last) / 1000, 0.25);
       last = now;
       const next = wanted.current;
       const same = next.scene === shown.scene && next.palette === shown.palette;
@@ -83,7 +84,7 @@ export function Backdrop(props: Props) {
     };
     refresh.current = () => { if (still) draw(0); };
 
-    Promise.all(["900", "500"].map((weight) => document.fonts.load(`${weight} condensed 20px ${family}`))).finally(() => {
+    Promise.all(["900 expanded", "900 condensed", "500 condensed"].map((face) => document.fonts.load(`${face} 20px ${family}`))).finally(() => {
       ready = live;
       if (live && still) draw(0);
     });

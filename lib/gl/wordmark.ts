@@ -10,7 +10,7 @@ const EM = 200;
 const CAP = EM * 0.73;
 const SLANT = 0.2;
 
-/** Paints the lockup white on black. The shader melts it into the waves. */
+/** Paints the lockup white on black for the shader to melt. Returns the height of a capital. */
 export function drawWordmark(canvas: HTMLCanvasElement, box: Box, lockup: Lockup, year: number, family: string) {
   const context = canvas.getContext("2d")!;
   context.setTransform(1, 0, 0, 1, 0, 0);
@@ -37,18 +37,22 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, lockup: Lockup
   };
 
   if (lockup === "title") {
+    const wide = `900 expanded ${EM}px ${family}`;
     const lines = ["Git", "Wrapped"];
-    const pitch = EM * 0.84;
-    const descent = EM * 0.2;
-    const widest = Math.max(...lines.map((line) => measure(heavy, line, 1))) + CAP * SLANT;
-    const scale = Math.min(box.width / widest, box.height / (CAP + pitch + descent));
-    const firstLine = box.y + (box.height - (CAP + pitch + descent) * scale) / 2 + CAP * scale;
+    const tight = EM * 0.055;
+    // Some browsers ignore the width in a canvas font, so widen the letters by hand there.
+    const widen = measure(wide, "Wrapped", 0) > measure(`900 ${EM}px ${family}`, "Wrapped", 0) * 1.03 ? 1 : 1.16;
+    const pitch = EM * 0.88;
+    const height = CAP + pitch + EM * 0.2;
+    const widths = lines.map((line) => measure(wide, line, tight) * widen);
+    const scale = Math.min(box.width / Math.max(...widths), box.height / height);
+    const firstLine = box.y + (box.height - height * scale) / 2 + CAP * scale;
     lines.forEach((line, index) => {
-      const x = box.x + (box.width - (measure(heavy, line, 1) + CAP * SLANT) * scale) / 2;
-      context.setTransform(scale, 0, -SLANT * scale, scale, x, firstLine + pitch * scale * index);
-      write(heavy, line, 1, 0, 0, 7);
+      const x = box.x + (box.width - widths[index] * scale) / 2;
+      context.setTransform(scale * widen, 0, 0, scale, x, firstLine + pitch * scale * index);
+      write(wide, line, tight, 0, 0, 3);
     });
-    return;
+    return CAP * scale;
   }
 
   const digits = String(year);
@@ -77,4 +81,5 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, lockup: Lockup
   write(heavy, digits, 3, icon + gap, 0, 7);
   if (stacked) write(light, "WRAPPED", 1, (width - wordWidth - lean) / 2 - lineStart + CAP * 1.24 * SLANT, CAP * 1.24, 7);
   else write(light, "WRAPPED", 1, icon + gap + yearWidth, 0, 7);
+  return CAP * scale;
 }

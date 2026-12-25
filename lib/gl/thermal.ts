@@ -13,7 +13,7 @@ uniform vec2 size;
 uniform float time, slide;
 uniform vec3 above, below;
 uniform sampler2D mark;
-uniform float marked, focus;
+uniform float marked, focus, cap, reach;
 uniform vec3 ink;
 ${RAMP_GLSL}
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -88,7 +88,9 @@ float banner(vec2 q){
 }
 // A blurred copy of the lettering, sharper at the start than at the end.
 float lettering(vec2 at, float extra){
-  float spread = mix(.0024, .0075, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)) + extra, sum = 0.;
+  if (abs(1. - at.y - .5 - focus) > reach) return 0.;
+  float soft = marked > 1.5 ? .022 : .048;
+  float spread = (mix(.013, soft, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)) + extra) * cap, sum = 0.;
   for (int i = 0; i < 20; i++) {
     float f = float(i) + .5, a = f * 2.39996, r = sqrt(f / 20.) * spread;
     sum += texture2D(mark, at + vec2(cos(a) * size.y / size.x, sin(a)) * r).r;
@@ -113,13 +115,13 @@ void main(){
   float letter = marked > .5 ? lettering(v, 0.) : 0.;
   if (marked > 1.5) {
     // Solid letters: the waves make room, then the edge heats up into the ink.
-    hot *= 1. - .9 * smoothstep(.0, .55, lettering(v, .022));
+    hot *= 1. - .9 * smoothstep(.0, .55, lettering(v, .14));
     hot = mix(hot, .4 * layer.z, smoothstep(.04, .5, letter));
   } else hot *= 1. - smoothstep(.12, .8, letter);
   vec3 color = heat(layer.y, hot);
   if (marked > 1.5) {
     float sheen = .93 + .16 * noise(q * 3. + time * .12);
-    color = mix(color, ink * sheen, smoothstep(.36, .82, letter) * layer.z);
+    color = mix(color, ink * sheen, smoothstep(.36, .82, letter) * smoothstep(0., .6, layer.z));
   }
   float grain = hash(gl_FragCoord.xy + fract(time) * 61.) - .5;
   color += grain * (.035 + .13 * max(color.r, max(color.g, color.b)) - .013);
@@ -150,7 +152,7 @@ export class Thermal {
   }
 
   /** Cuts the banner out of the heat, or inks the title into it. focus is its centre, from -0.5 to 0.5. */
-  setMark(source: HTMLCanvasElement, focus: number, lockup: Lockup, palette: Palette) {
+  setMark(source: HTMLCanvasElement, focus: number, size: { cap: number; reach: number }, lockup: Lockup, palette: Palette) {
     const { gl } = this.program;
     if (!this.texture) {
       this.texture = gl.createTexture();
@@ -164,6 +166,8 @@ export class Thermal {
     const hex = parseInt(INK[palette].slice(1), 16);
     this.program.set("ink", (hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
     this.program.set("focus", focus);
+    this.program.set("cap", size.cap);
+    this.program.set("reach", size.reach);
   }
 
   dispose() {
