@@ -12,21 +12,33 @@ import { buildDeck } from "./deck";
 import { Back, Down, Mark, Sound } from "./icons";
 import { reducedMotion, SlideContext } from "./slide";
 
-const GLIDE = 720;
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const GLIDE = 1150;
+const SWIPE = 620;
+
+type Glide = { from: number; to: number; speed: number; time: number; started: number };
+
+/** Starts at the speed the page already has and comes to rest, so nothing ever jerks. */
+function easeTo({ from, to, speed, time }: Glide, t: number) {
+  const far = to - from;
+  const push = speed * time;
+  return from + push * t + (10 * far - 6 * push) * t ** 3 + (8 * push - 15 * far) * t ** 4 + (6 * far - 3 * push) * t ** 5;
+}
 
 export function Story({ wrapped }: { wrapped: Wrapped }) {
   const deck = useMemo(() => buildDeck(wrapped), [wrapped]);
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState<ReadonlySet<number>>(new Set());
   const [released, setReleased] = useState<ReadonlySet<number>>(new Set());
+  // The chapter on its way out keeps its content until it is off the screen.
+  const [leaving, setLeaving] = useState<number | null>(null);
   const [sound, setSound] = useState(false);
   const [sharing, setSharing] = useState<"idle" | "busy" | "failed">("idle");
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const position = useRef(0);
-  const glide = useRef({ from: 0, to: 0, started: -Infinity });
+  const glide = useRef<Glide>({ from: 0, to: 0, speed: 0, time: 1, started: -Infinity });
+  const speed = useRef(0);
   const drag = useRef<{ x: number; y: number; from: number; at: number; vertical: boolean } | null>(null);
   const dragged = useRef(false);
   const soundtrack = useRef<Soundtrack | null>(null);
@@ -36,9 +48,11 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   const isFinished = finished.has(index);
   const isWaiting = Boolean(chapter.waits) && !released.has(index);
 
-  const go = useCallback((to: number) => {
+  const go = useCallback((to: number, time = GLIDE) => {
     const next = Math.min(Math.max(to, 0), deck.length - 1);
-    glide.current = { from: position.current, to: next, started: performance.now() };
+    const limit = 1.5 / time;
+    glide.current = { from: position.current, to: next, speed: Math.min(Math.max(speed.current, -limit), limit), time, started: performance.now() };
+    if (next !== current.current) setLeaving(current.current);
     current.current = next;
     setIndex(next);
     setSharing("idle");
@@ -52,6 +66,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     const levels = deck.map(() => 0);
     let frame = 0;
     let last = performance.now();
+    let before = position.current;
 
     const resize = () => {
       const scale = Math.min(devicePixelRatio, 1.5) * (innerWidth > 1400 ? 0.7 : 1);
@@ -65,11 +80,14 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       const elapsed = Math.min((now - last) / 1000, 0.1);
       last = now;
       if (!drag.current?.vertical) {
-        const { from, to, started } = glide.current;
-        const t = still ? 1 : Math.min(Math.max((now - started) / GLIDE, 0), 1);
-        position.current = from + (to - from) * ease(t);
+        const { to, started, time } = glide.current;
+        const t = still ? 1 : Math.min(Math.max((now - started) / time, 0), 1);
+        position.current = t === 1 ? to : easeTo(glide.current, t);
+        if (t === 1) setLeaving(null);
       }
       const at = position.current;
+      if (elapsed > 0) speed.current = (at - before) / (elapsed * 1000);
+      before = at;
       track.current!.style.transform = `translate3d(0, ${-at * 100}%, 0)`;
       levels.forEach((level, slide) => {
         if (slide === current.current) levels[slide] = still ? 1 : level + (1 - level) * (1 - Math.exp(-elapsed * 1.7));
@@ -155,7 +173,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     if (!start?.vertical) return;
     const moved = (start.y - event.clientY) / innerHeight;
     const quick = performance.now() - start.at < 350 && Math.abs(moved) > 0.04;
-    go(Math.round(start.from) + (Math.abs(moved) > 0.18 || quick ? Math.sign(moved) : 0));
+    go(Math.round(start.from) + (Math.abs(moved) > 0.18 || quick ? Math.sign(moved) : 0), SWIPE);
   };
 
   const toggleSound = () => {
@@ -203,7 +221,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
               inert={at !== index}
               aria-label={slide.label}
             >
-              <SlideContext value={{ active: at === index, release }}>
+              <SlideContext value={{ active: at === index || at === leaving, release }}>
                 <slide.Component wrapped={wrapped} share={share} />
               </SlideContext>
             </section>
@@ -213,7 +231,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
 
       <header className="story-top">
         <GlassButton href="/" icon={<Back />} aria-label="Leave the story" />
-        <span className="mark"><Mark /></span>
+        <a className="mark" href="https://theatom.lk" target="_blank" rel="noopener" aria-label="The Atom"><Mark /></a>
         <GlassButton icon={<Sound on={sound} />} onClick={toggleSound} aria-pressed={sound} aria-label="Music" />
       </header>
 
