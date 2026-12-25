@@ -29,7 +29,7 @@
 
 /* Tally */
 .huge { transition: filter 0.8s; }
-.huge[data-landed="true"] { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--ink) 50%, transparent)); }
+.huge[data-landed="true"] { filter: blur(0.6px) drop-shadow(0 0 16px color-mix(in srgb, var(--ink) 50%, transparent)); }
 
 /* Guess */
 .answers { width: 100%; display: grid; gap: 10px; margin-top: 0.4rem; }

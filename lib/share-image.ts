@@ -47,7 +47,7 @@ function addGrain(context: CanvasRenderingContext2D) {
   for (let at = 0; at < pixels.data.length; at += 4) {
     const noise = Math.random() - 0.5;
     pixels.data.fill(noise > 0 ? 255 : 0, at, at + 3);
-    pixels.data[at + 3] = Math.abs(noise) * 190;
+    pixels.data[at + 3] = Math.abs(noise) * 80;
   }
   paint.putImageData(pixels, 0, 0);
   context.save();

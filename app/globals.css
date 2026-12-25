@@ -36,11 +36,11 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .lead { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .note { font-size: 1rem; line-height: 1.4; max-width: 21rem; margin-inline: auto; text-wrap: balance; }
 .note strong { font-weight: 800; }
-.year-mark { font-size: clamp(5rem, 24vw, 11rem); font-weight: 900; line-height: 1; letter-spacing: -0.07em; font-style: italic; transform: skewX(-8deg); }
+.year-mark { font-stretch: 75%; font-size: clamp(7rem, 38vw, 15rem); font-weight: 900; line-height: 1; letter-spacing: -0.05em; transform: skewX(-11deg); }
 
 /* Film grain inside the letters, to match the waves behind them. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
-  h1, .title, .big, .huge, .lead, .year-mark, .title strong {
+  .title, .big, .huge, .year-mark, .title strong {
     background: url("/grain.svg") 0 0 / 150px, var(--fill, var(--ink));
     background-blend-mode: overlay;
     -webkit-background-clip: text;
@@ -51,9 +51,12 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
     margin: -0.06em -0.08em -0.16em;
   }
   .title strong { --fill: #fff; }
+  /* Ink that has bled a little, as if printed. */
+  .title, .big { filter: blur(0.3px); }
+  .huge, .year-mark { filter: blur(0.6px); }
 }
 @media (forced-colors: active) {
-  h1, .title, .big, .huge, .lead, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
+  .title, .big, .huge, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
 }
 
 /* White fills need dark lettering. */
