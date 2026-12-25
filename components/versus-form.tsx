@@ -18,7 +18,7 @@ export function VersusForm() {
     <form className="duel" onSubmit={compare}>
       <HandleInput value={you} onChange={setYou} placeholder="@you" label="Your GitHub handle" />
       <span>vs</span>
-      <HandleInput value={friend} onChange={setFriend} placeholder="@a-friend" label="Your friend’s GitHub handle" />
+      <HandleInput value={friend} onChange={setFriend} placeholder="@friend" label="Your friend’s GitHub handle" />
       <GlassButton type="submit" variant="filled" tint="#fff" className="light" disabled={pending}>{pending ? "Comparing…" : "Compare"}</GlassButton>
     </form>
   );
