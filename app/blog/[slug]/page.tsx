@@ -4,8 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { Backdrop } from "@/components/backdrop";
+import { JsonLd } from "@/components/json-ld";
 import { BLOG_POSTS, getAdjacentPosts, getBlogPost } from "@/lib/blog";
 import { INK } from "@/lib/gl/palette";
+import { pageMetadata, SITE } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -18,11 +20,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
-  if (!post) return { title: "Not found — Git Wrapped" };
-  return {
-    title: `${post.title} — Git Wrapped`,
-    description: post.subtitle,
-  };
+  if (!post) return { title: `Not found | ${SITE.name}`, robots: { index: false } };
+  return pageMetadata({ title: `${post.title} | ${SITE.name}`, description: post.subtitle, path: `/blog/${slug}` });
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -35,6 +34,11 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <main className="blog-page" style={{ "--ink": ink } as CSSProperties}>
+      <JsonLd data={{
+        "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.subtitle, articleSection: post.category,
+        datePublished: post.publishedAt, image: `${SITE.url}/og.jpg`, mainEntityOfPage: `${SITE.url}/blog/${slug}`, inLanguage: "en",
+        author: { "@type": "Organization", ...SITE.maker }, publisher: { "@type": "Organization", ...SITE.maker }, isPartOf: { "@id": `${SITE.url}/#website` },
+      }} />
       <Backdrop scene={post.scene} palette={post.palette} />
 
       <nav className="blog-nav" aria-label="Article navigation">

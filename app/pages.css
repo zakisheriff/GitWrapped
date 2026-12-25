@@ -25,12 +25,11 @@
 /* The shader paints the wordmark into this box. The text shows only if it cannot. */
 .landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
 .landing h1[data-drawn] span { opacity: 0; }
-.logo svg { width: 48px; display: block; }
 .notice { --ink: var(--coral); color: var(--ink); }
 .notice p { max-width: 26rem; }
 
 .loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; }
-.loading svg { width: 56px; animation: breathe 1.4s ease-in-out infinite alternate; }
+.loading .atom { width: 64px; height: 64px; animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { from { transform: scale(0.85); opacity: 0.5; } }
 
 .versus { position: relative; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
@@ -44,3 +43,10 @@
 .versus thead th { font-stretch: 125%; font-weight: 800; color: #fff; }
 .versus tbody th { font-size: 0.85rem; font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+
+.about { --ink: var(--violet); }
+.about .title { color: #fff; --fill: #fff; }
+.about section { padding: 1.1rem 0; text-align: left; }
+.about section + section { border-top: 1.5px solid #9d97f74d; }
+.about h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem; }
+.about section p { color: #e4e4e8; line-height: 1.5; }

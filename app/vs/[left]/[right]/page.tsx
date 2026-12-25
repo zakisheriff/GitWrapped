@@ -4,12 +4,18 @@ import { Backdrop } from "@/components/backdrop";
 import { Notice } from "@/components/notice";
 import { num } from "@/lib/format";
 import { GitHubError } from "@/lib/github";
+import { pageMetadata, SITE } from "@/lib/site";
 import { isLogin, loadWrapped } from "@/lib/wrapped";
 
 type Props = { params: Promise<{ left: string; right: string }> };
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Head to Head | Git Wrapped" };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { left, right } = await params;
+  if (!isLogin(left) || !isLogin(right)) return { title: SITE.name, robots: { index: false } };
+  return pageMetadata({ title: `@${left} vs @${right} | ${SITE.name}`, description: `@${left} and @${right} compared: commits, streaks, active days, stars and more.`, path: `/vs/${left}/${right}`, index: false });
+}
 
 export default async function VersusPage({ params }: Props) {
   const { left, right } = await params;
