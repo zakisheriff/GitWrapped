@@ -21,11 +21,13 @@ float bump(float x, float width){ x /= width; return exp(-x * x); }
 
 // Rings leaving the middle of the page, loud at the edges and silent behind the type.
 float ripple(vec2 q){
-  float d = length(q * vec2(.6, 1.) + vec2(noise(q * 3. + time * .1) * .02, 0.));
+  // Phones get tight arcs, wide screens get sweeping ones.
+  float tall = 1. - smoothstep(.6, 1.3, size.x / size.y);
+  float d = length(q * vec2(mix(.6, 1.25, tall), 1.) + vec2(noise(q * 3. + time * .1) * .02, 0.));
   float wave = .5 + .5 * cos(d * 50. - time * 1.1);
   float quiet = smoothstep(.17, .5, abs(q.y));
-  float cone = 1. - smoothstep(.45, 1.5, abs(q.x) / (abs(q.y) * 1.5 + .04));
-  return wave * quiet * cone * 1.25;
+  float cone = 1. - smoothstep(.25, 1.5, abs(q.x) * mix(1., 1.9, tall) / (abs(q.y) * 1.5 + .04));
+  return wave * quiet * cone * 1.1;
 }
 // Diagonal ink, bent by slow noise.
 float flow(vec2 q){
