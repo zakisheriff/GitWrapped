@@ -7,6 +7,12 @@
 <br />
 
 <div align="center">
+<img src="docs/cover.jpg" alt="2026 Wrapped, with the GitHub mark, over flowing heat colours" width="100%" />
+</div>
+
+<br />
+
+<div align="center">
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=next.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=white)
