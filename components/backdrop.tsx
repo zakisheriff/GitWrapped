@@ -29,7 +29,7 @@ export function Backdrop({ scene, palette, wordmark }: Props) {
     let ready = false;
     let live = true;
     const family = getComputedStyle(document.body).fontFamily;
-    Promise.all([document.fonts.load(`900 condensed 20px ${family}`), document.fonts.load(`600 condensed 20px ${family}`)])
+    Promise.all([document.fonts.load(`900 condensed 20px ${family}`), document.fonts.load(`500 condensed 20px ${family}`)])
       .finally(() => {
         ready = live;
         if (live && still) draw(0);

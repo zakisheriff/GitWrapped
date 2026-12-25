@@ -17,7 +17,7 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, year: number, 
   context.lineJoin = "round";
 
   const heavy = `900 condensed ${EM}px ${family}`;
-  const light = `600 condensed ${EM}px ${family}`;
+  const light = `500 condensed ${EM}px ${family}`;
   const measure = (font: string, text: string, tight: number) => {
     context.font = font;
     return [...text].reduce((sum, char) => sum + context.measureText(char).width - tight, 0);
@@ -36,8 +36,8 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, year: number, 
   const digits = String(year);
   const icon = CAP * 1.1;
   const gap = EM * 0.1;
-  const yearWidth = measure(heavy, digits, 9);
-  const wordWidth = measure(light, "WRAPPED", 3);
+  const yearWidth = measure(heavy, digits, 3);
+  const wordWidth = measure(light, "WRAPPED", 1);
   const stacked = box.width / box.height < 4;
   const lean = CAP * SLANT;
   const top = icon + gap + yearWidth + lean;
@@ -56,7 +56,7 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, year: number, 
   context.restore();
 
   context.transform(1, 0, -SLANT, 1, 0, 0);
-  write(heavy, digits, 9, icon + gap, 0, 9);
-  if (stacked) write(light, "WRAPPED", 3, (width - wordWidth - lean) / 2 - lineStart + CAP * 1.24 * SLANT, CAP * 1.24, 7);
-  else write(light, "WRAPPED", 3, icon + gap + yearWidth, 0, 7);
+  write(heavy, digits, 3, icon + gap, 0, 7);
+  if (stacked) write(light, "WRAPPED", 1, (width - wordWidth - lean) / 2 - lineStart + CAP * 1.24 * SLANT, CAP * 1.24, 7);
+  else write(light, "WRAPPED", 1, icon + gap + yearWidth, 0, 7);
 }

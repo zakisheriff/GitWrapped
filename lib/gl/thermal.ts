@@ -81,12 +81,12 @@ float banner(vec2 q){
   float y = q.y - focus;
   vec2 w = vec2(noise(q * 1.5 + time * .09), noise(q * 1.5 + 14. - time * .07)) - .5;
   float n = noise(q * vec2(1.7, 2.6) + w * 1.9 + vec2(time * .08, 3.));
-  float river = 1. - smoothstep(.07, .33, abs(y + w.x * .34 + q.x * .1));
+  float river = 1. - smoothstep(.05, .23, abs(y + .035 + w.x * .22 + q.x * .06));
   return river * (.6 + .62 * n);
 }
 // A blurred copy of the lettering, sharper at the start than at the end.
 float lettering(vec2 at){
-  float spread = mix(.0011, .0042, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)), sum = 0.;
+  float spread = mix(.0024, .0075, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)), sum = 0.;
   for (int i = 0; i < 20; i++) {
     float f = float(i) + .5, a = f * 2.39996, r = sqrt(f / 20.) * spread;
     sum += texture2D(mark, at + vec2(cos(a) * size.y / size.x, sin(a)) * r).r;
