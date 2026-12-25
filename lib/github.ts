@@ -49,7 +49,7 @@ export const yearsQuery = (years: number[]) => `query($login: String!) {
   }
 }`;
 
-async function graphql<T>(query: string, variables: Record<string, string>): Promise<T> {
+async function ask<T>(query: string, variables: Record<string, string>): Promise<T> {
   const token = await githubToken();
   if (!token) throw new GitHubError("no-token");
 
@@ -70,6 +70,14 @@ async function graphql<T>(query: string, variables: Record<string, string>): Pro
   if (body.errors?.some(({ type }) => type === "RATE_LIMITED")) throw new GitHubError("rate-limited");
   if (body.errors || !body.data) throw new GitHubError("unavailable");
   return body.data;
+}
+
+/** GitHub gives up on busy accounts after ten seconds, but has the answer ready the second time. */
+async function graphql<T>(query: string, variables: Record<string, string>): Promise<T> {
+  return ask<T>(query, variables).catch((error: unknown) => {
+    if (error instanceof GitHubError && error.kind === "unavailable") return ask<T>(query, variables);
+    throw error;
+  });
 }
 
 async function loadYear(login: string, year: number): Promise<RawYear> {
