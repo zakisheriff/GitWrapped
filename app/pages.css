@@ -12,6 +12,14 @@
 .friend > div > :last-child { flex: none; width: var(--field); }
 [data-versus="true"] > .friend { width: calc(var(--field) + 2.75rem); opacity: 1; visibility: visible; clip-path: inset(-40px); transition: width var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
 .duel .spectrum { flex: none; margin-left: 12px; }
+/* More people. Each field opens and closes in place, so the page grows instead of jumping. */
+.duel { flex-wrap: wrap; }
+.extras { order: 1; flex: 0 0 100%; display: flex; flex-wrap: wrap; justify-content: center; }
+.extra { width: 0; display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: width var(--morph), grid-template-rows var(--morph), opacity 0.25s, visibility 0s 0.65s; }
+.extra > div { min-height: 0; width: calc(var(--field) - 12px); margin: 0 6px; display: flex; align-items: center; justify-content: center; gap: 6px; clip-path: inset(0 -40px); }
+.extra > div > :first-child:not(:last-child) { flex: 1; min-width: 0; }
+.extra[data-open="true"] { width: var(--field); grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: width var(--morph), grid-template-rows var(--morph), opacity 0.45s 0.12s, visibility 0s; }
+.extra[data-open="true"] > div { margin-top: 12px; clip-path: inset(-40px); }
 @media (max-width: 760px) {
   .duel { --field: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; width: min(100%, 25rem); }
   .friend, [data-versus="true"] > .friend { display: grid; width: 100%; }
@@ -19,7 +27,10 @@
   [data-versus="true"] > .friend { grid-template-rows: 1fr; transition: grid-template-rows var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
   .friend > div { flex-direction: column; min-height: 0; }
   .friend > div > span { width: auto; padding: 6px 0; }
-  .duel .spectrum { margin: 12px 0 0; }
+  .duel .spectrum { order: 2; margin: 12px 0 0; }
+  .extras { display: grid; }
+  .extra, .extra[data-open="true"] { width: 100%; }
+  .extra > div { width: 100%; margin-inline: 0; }
 }
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 /* The shader paints the wordmark into this box. The text stays hidden unless it cannot, so it never flashes on a refresh. */
@@ -64,6 +75,23 @@
 .table-card .lead { margin: 0.2rem 0 0.8rem; color: #fff; }
 /* How the two of them split each total. */
 .versus tbody tr::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; border-radius: 5px; background: linear-gradient(90deg, var(--ink) calc(var(--share) * 100% - 2px), transparent 0 calc(var(--share) * 100% + 2px), var(--violet) 0); transform-origin: left; animation: fill 1s 0.2s var(--out) backwards; }
+/* Three or more: everyone gets a column, and every round is a line across them. */
+.group { --cols: repeat(var(--count), minmax(0, 1fr)); }
+.group .crowd { list-style: none; margin: 0; padding: 2.4rem 1rem 0; display: grid; grid-template-columns: var(--cols); gap: 0.4rem; }
+.group .corner { --pic: min(5.4rem, calc(68vw / var(--count))); align-content: start; gap: 0.55rem; }
+.group .corner > span:last-of-type { font-size: clamp(0.5rem, calc(26rem / var(--count) / var(--long)), 0.95rem); }
+.group .corner > b { font-size: 0.62rem; padding: 0.25rem 0.55rem; }
+.group .corner > strong { font-stretch: 125%; font-weight: 900; font-size: clamp(1.7rem, calc(9rem / var(--count)), 3rem); line-height: 1; color: #c3c3c8; }
+.group .corner[data-won="true"] > strong { color: var(--ink); }
+.group .title { padding-top: 1.5rem; }
+.rounds { list-style: none; margin: 0; padding: 0 1rem 1.2rem; display: grid; gap: 1.1rem; }
+.rounds h2 { font-size: 0.88rem; font-weight: 600; color: #fff; margin-bottom: 0.35rem; }
+.rounds p { display: grid; grid-template-columns: var(--cols); gap: 0.4rem; font-stretch: 112%; font-weight: 700; font-size: clamp(0.68rem, calc(4.4rem / var(--count)), 1.15rem); color: #c3c3c8; }
+.rounds p > [data-won="true"] { color: var(--ink); font-weight: 900; }
+.rounds div { display: flex; gap: 4px; margin-top: 0.5rem; height: 5px; transform-origin: left; animation: fill 1s 0.2s var(--out) backwards; }
+.rounds i { flex: var(--part) 1 0; border-radius: 5px; background: var(--violet); }
+.rounds i[data-won="true"] { background: var(--ink); }
+.versus .ask { --ink: var(--lime); }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
 
 .about { --ink: var(--violet); }

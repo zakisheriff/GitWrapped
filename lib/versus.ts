@@ -1,37 +1,63 @@
 import type { Wrapped } from "./types";
 
+/** Enough for a team, and still readable on a phone. */
+export const MAX_PLAYERS = 6;
+
 export type Player = { login: string; avatar: string | null; score: number };
+
+/** The biggest number takes the round. winner is a place in players, or null for a tie. */
+export type Round = { label: string; values: number[]; winner: number | null };
 
 export type Duel = {
   year: number;
-  players: [Player, Player];
-  /** 0 or 1 for whoever won more rounds, or null for a draw. */
-  winner: 0 | 1 | null;
+  players: Player[];
+  /** Whoever won the most rounds, or null for a draw. */
+  winner: number | null;
   headline: string;
-  rows: Array<[label: string, one: number, two: number]>;
+  rounds: Round[];
 };
 
-/** Every row is a round. The bigger number takes it, and a tie counts for nobody. */
-export function buildDuel(a: Wrapped, b: Wrapped): Duel {
-  const rows: Duel["rows"] = [
-    ["Contributions", a.total, b.total],
-    ["Commits", a.commits, b.commits],
-    ["Longest streak", a.streak.length, b.streak.length],
-    ["Active days", a.activeDays, b.activeDays],
-    ["Best day", a.peakDay.count, b.peakDay.count],
-    ["Pull requests", a.pullRequests, b.pullRequests],
-    ["Reviews", a.reviews, b.reviews],
-    ["Stars", a.stars, b.stars],
-    ["Languages", a.languages.length, b.languages.length],
-  ];
-  const one = rows.filter(([, left, right]) => left > right).length;
-  const two = rows.filter(([, left, right]) => right > left).length;
-  const winner = one === two ? null : one > two ? 0 : 1;
-  return {
-    year: a.year,
-    players: [{ login: a.login, avatar: a.avatar, score: one }, { login: b.login, avatar: b.avatar, score: two }],
-    winner,
-    headline: winner === null ? "It’s a draw. Merge already" : `@${[a, b][winner].login} takes ${a.year}`,
-    rows,
+/** Where the single biggest number sits, or null if two share it. */
+function best(values: number[]) {
+  const top = Math.max(...values);
+  const at = values.indexOf(top);
+  return values.lastIndexOf(top) === at ? at : null;
+}
+
+/** Everyone plays every round. A tie at the top counts for nobody. */
+export function buildDuel(everyone: Wrapped[]): Duel {
+  const count = (label: string, read: (one: Wrapped) => number): Round => {
+    const values = everyone.map(read);
+    return { label, values, winner: best(values) };
   };
+  const rounds = [
+    count("Contributions", (one) => one.total),
+    count("Commits", (one) => one.commits),
+    count("Longest streak", (one) => one.streak.length),
+    count("Active days", (one) => one.activeDays),
+    count("Best day", (one) => one.peakDay.count),
+    count("Pull requests", (one) => one.pullRequests),
+    count("Reviews", (one) => one.reviews),
+    count("Stars", (one) => one.stars),
+    count("Languages", (one) => one.languages.length),
+  ];
+  const players = everyone.map(({ login, avatar }, at) => ({
+    login, avatar, score: rounds.filter(({ winner }) => winner === at).length,
+  }));
+  const winner = best(players.map(({ score }) => score));
+  const { year } = everyone[0];
+  return { year, players, winner, headline: winner === null ? "It’s a draw. Merge already" : `@${players[winner].login} takes ${year}`, rounds };
+}
+
+/** Everyone from first to last. People on the same score share a place. */
+export function standings({ players }: Duel) {
+  return players
+    .map((player, at) => ({ ...player, at, place: 1 + players.filter(({ score }) => score > player.score).length }))
+    .sort((a, b) => a.place - b.place || a.at - b.at);
+}
+
+/** The address that compares these people. A name typed twice only counts once. */
+export function versusPath(names: string[]) {
+  const once = names.filter((name, at) => names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === at);
+  return `/${once.length > 1 ? "vs/" : ""}${once.slice(0, MAX_PLAYERS).join("/")}`;
 }

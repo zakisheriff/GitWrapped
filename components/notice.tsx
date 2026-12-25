@@ -20,9 +20,15 @@ type Props = {
 
 function copyFor({ kind, typed, missing = [] }: Props): [string, string] {
   if (kind !== "not-found" || !missing.length) return COPY[kind];
-  if (missing.length > 1) return ["Neither name exists", `GitHub doesn’t know @${missing[0]} or @${missing[1]}. Check the spelling and try again.`];
-  const found = [typed.you, typed.friend].find((name) => name && name !== missing[0]);
-  return [`@${missing[0]} doesn’t exist`, found ? `We found @${found}, so only this name needs fixing.` : COPY["not-found"][1]];
+  const total = typed.names.length;
+  if (missing.length > 1) {
+    const list = `${missing.slice(0, -1).map((name) => `@${name}`).join(", ")} or @${missing.at(-1)}`;
+    const title = missing.length < total ? `${missing.length} names don’t exist` : total === 2 ? "Neither name exists" : "None of these names exist";
+    return [title, `GitHub doesn’t know ${list}. Check the spelling and try again.`];
+  }
+  const others = typed.names.filter((name) => name !== missing[0]);
+  const found = others.length > 1 ? "everyone else" : `@${others[0]}`;
+  return [`@${missing[0]} doesn’t exist`, others.length ? `We found ${found}, so only this name needs fixing.` : COPY["not-found"][1]];
 }
 
 export function Notice(props: Props) {

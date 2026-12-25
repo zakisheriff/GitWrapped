@@ -1,5 +1,7 @@
-/** What was typed before something went wrong, so nobody has to type it twice. */
-export type Typed = { you?: string; friend?: string; /** The field to fix first. */ fix?: "you" | "friend" };
+import { MAX_PLAYERS } from "./versus";
+
+/** What was typed before something went wrong, so nobody has to type it twice. fix is the first name to correct. */
+export type Typed = { names: string[]; fix?: number };
 
 /** Names from an address arrive escaped, and can be anything at all. */
 export function readable(name: string) {
@@ -11,13 +13,14 @@ export function readable(name: string) {
 }
 
 /** The landing page with the same names still filled in. */
-export function retryLink(typed: Typed) {
-  const filled = Object.entries(typed).filter(([, value]) => value);
-  return filled.length ? `/?${new URLSearchParams(filled)}` : "/";
+export function retryLink({ names, fix }: Typed) {
+  const query = new URLSearchParams(names.filter(Boolean).map((name) => ["name", name]));
+  if (fix !== undefined) query.set("fix", String(fix));
+  return query.size ? `/?${query}` : "/";
 }
 
 export function readTyped(query: Record<string, string | string[] | undefined>): Typed {
-  const text = (value: string | string[] | undefined) => (typeof value === "string" ? value.slice(0, 40) : undefined);
-  const fix = query.fix === "you" || query.fix === "friend" ? query.fix : undefined;
-  return { you: text(query.you), friend: text(query.friend), fix };
+  const names = [query.name ?? []].flat().slice(0, MAX_PLAYERS).map((name) => name.slice(0, 40));
+  const fix = Number(query.fix);
+  return query.fix && names[fix] !== undefined ? { names, fix } : { names };
 }

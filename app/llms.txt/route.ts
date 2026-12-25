@@ -18,7 +18,7 @@ export function GET() {
 - [About](${SITE.url}/about): Questions and answers
 - [Demo](${SITE.url}/demo): A full story, using a real GitHub year
 - ${SITE.url}/{username}: The ${year} story for any public GitHub user
-- ${SITE.url}/vs/{username}/{username}: Two users compared
+- ${SITE.url}/vs/{username}/{username}: Two to six users compared
 
 ## Questions and answers
 

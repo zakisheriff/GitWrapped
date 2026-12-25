@@ -3,7 +3,7 @@ import { Thermal } from "./gl/thermal";
 import { num } from "./format";
 import { SITE } from "./site";
 import type { ShareSpec } from "./share";
-import type { Duel } from "./versus";
+import { standings, type Duel } from "./versus";
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
@@ -187,8 +187,84 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   return finish(year);
 }
 
+/** The same result for three or more: a column each, in order of rounds won. */
+async function groupImage(duel: Duel): Promise<Blob> {
+  const order = standings(duel);
+  const [{ base, context, family, wide, finish }, ...pictures] = await Promise.all([
+    startCard({ scene: "ripple", palette: "lime" }), ...order.map(({ avatar }) => loadPicture(avatar)),
+  ]);
+  const ink = INK.lime;
+  const quiet = "#c3c3c8";
+  const middle = WIDTH / 2;
+  const side = 60;
+  const column = (WIDTH - side * 2) / order.length;
+  const radius = Math.min(column / 2 - 16, 115);
+  const centre = (index: number) => side + column * (index + 0.5);
+
+  const shade = base.createLinearGradient(0, 60, 0, 1790);
+  shade.addColorStop(0, "#1c1c1d00");
+  shade.addColorStop(0.22, "#1c1c1dee");
+  shade.addColorStop(0.92, "#1c1c1dee");
+  shade.addColorStop(1, "#1c1c1d00");
+  base.fillStyle = shade;
+  base.fillRect(0, 60, WIDTH, 1730);
+
+  context.textAlign = "center";
+  order.forEach((player, index) => {
+    const x = centre(index);
+    const won = duel.winner === player.at;
+    drawFace(base, player, pictures[index], x, 330, radius, won ? ink : "#ffffff66", wide(900, radius * 0.8));
+    context.fillStyle = "#fff";
+    let size = 32;
+    do context.font = wide(800, size);
+    while (context.measureText(`@${player.login}`).width > column - 14 && (size -= 1) > 15);
+    context.fillText(fit(context, `@${player.login}`, column - 14), x, 330 + radius + 56);
+    context.fillStyle = won ? ink : quiet;
+    context.font = wide(900, 100);
+    context.fillText(String(player.score), x, 330 + radius + 165);
+    if (!won) return;
+    context.beginPath();
+    context.roundRect(x - 66, 330 - radius - 24, 132, 44, 22);
+    context.fill();
+    context.fillStyle = "#1c1c1d";
+    context.font = wide(900, 23);
+    context.fillText("Winner", x, 330 - radius + 6);
+  });
+
+  let y = 330 + radius + 222;
+  context.fillStyle = "#fff";
+  context.font = `600 34px ${family}`;
+  context.fillText("rounds won", middle, y);
+  let size = 76;
+  do context.font = wide(900, size);
+  while (context.measureText(duel.headline).width > WIDTH - MARGIN * 2 && (size -= 2) > 30);
+  context.fillStyle = ink;
+  y += 100;
+  context.fillText(duel.headline, middle, y);
+
+  y += 46;
+  const height = (1730 - y) / duel.rounds.length;
+  duel.rounds.forEach(({ label, values, winner }, index) => {
+    const top = y + index * height;
+    context.fillStyle = "#ffffff2e";
+    context.fillRect(side, top, WIDTH - side * 2, 2);
+    context.fillStyle = "#fff";
+    context.font = `500 27px ${family}`;
+    context.fillText(label, middle, top + 34);
+    order.forEach(({ at }, place) => {
+      const won = winner === at;
+      context.fillStyle = won ? ink : quiet;
+      context.font = wide(won ? 900 : 700, order.length > 4 ? 28 : 36);
+      context.fillText(num(values[at]), centre(place), top + 74);
+    });
+  });
+  return finish(duel.year);
+}
+
 /** The Head to Head result: both faces, the score, and every round. */
-export async function duelImage({ year, players, winner, headline, rows }: Duel): Promise<Blob> {
+export async function duelImage(duel: Duel): Promise<Blob> {
+  if (duel.players.length > 2) return groupImage(duel);
+  const { year, players, winner, headline, rounds } = duel;
   const [{ base, context, family, wide, finish }, ...pictures] = await Promise.all([
     startCard({ scene: "ripple", palette: "lime" }), loadPicture(players[0].avatar), loadPicture(players[1].avatar),
   ]);
@@ -245,7 +321,7 @@ export async function duelImage({ year, players, winner, headline, rows }: Duel)
   context.font = `600 38px ${family}`;
   context.fillText("rounds won", middle, 950);
 
-  rows.forEach(([label, one, two], index) => {
+  rounds.forEach(({ label, values, winner: took }, index) => {
     const y = 1010 + index * 78;
     context.fillStyle = "#ffffff2e";
     context.fillRect(MARGIN, y, inner, 2);
@@ -253,8 +329,8 @@ export async function duelImage({ year, players, winner, headline, rows }: Duel)
     context.fillStyle = "#fff";
     context.font = `500 34px ${family}`;
     context.fillText(label, middle, y + 52);
-    [one, two].forEach((value, side) => {
-      const won = value > (side ? one : two);
+    values.forEach((value, side) => {
+      const won = took === side;
       context.textAlign = side ? "right" : "left";
       context.fillStyle = won ? ink : quiet;
       context.font = wide(won ? 900 : 700, 42);

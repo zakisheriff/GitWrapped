@@ -14,8 +14,7 @@ export function ShareDuel({ duel }: { duel: Duel }) {
     if (state === "busy") return;
     setState("busy");
     try {
-      const [one, two] = duel.players;
-      await shareOrSave(await duelImage(duel), `git-wrapped-${duel.year}-${one.login}-vs-${two.login}.jpg`);
+      await shareOrSave(await duelImage(duel), `git-wrapped-${duel.year}-${duel.players.map(({ login }) => login).join("-vs-")}.jpg`);
       setState("idle");
     } catch {
       setState("failed");

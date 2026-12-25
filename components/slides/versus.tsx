@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { versusPath } from "@/lib/versus";
 import { Avatar } from "../avatar";
 import type { SlideProps } from "../deck";
 import { Spectrum } from "../spectrum";
@@ -12,7 +13,7 @@ export function Versus({ wrapped }: SlideProps) {
   const compare = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = cleanHandle(rival);
-    if (name) go(`/vs/${encodeURIComponent(wrapped.login)}/${name}`);
+    if (name) go(versusPath([wrapped.login, name]));
   };
   return (
     <div className="center">

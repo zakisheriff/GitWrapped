@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function StoryPage({ params }: Props) {
   const { login } = await params;
   const name = readable(login);
-  const typed = login === "demo" ? {} : { you: name };
+  const typed = { names: login === "demo" ? [] : [name] };
   if (!isLogin(login)) return <Notice kind="not-found" typed={typed} missing={[name]} />;
   const result = await loadWrapped(login).catch((error: unknown) => {
     if (error instanceof GitHubError) return error.kind;

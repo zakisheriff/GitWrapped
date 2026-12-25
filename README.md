@@ -119,7 +119,7 @@ GitWrapped/
 ├── app/                          # Next.js App Router
 │   ├── page.tsx                  # Landing page
 │   ├── [login]/                  # One person's story
-│   ├── vs/[left]/[right]/        # Head to Head
+│   ├── vs/[...names]/            # Head to Head
 │   ├── about/                    # Questions and answers
 │   ├── blog/                     # Blog
 │   ├── llms.txt/                 # Guide for AI assistants
@@ -199,7 +199,7 @@ No token yet? **http://localhost:3000/demo** still plays, using made-up data.
 ## 🎯 Key Features
 
 ✅ **Any Public Profile** — Type a handle and press Unwrap it  
-✅ **Head to Head** — Put two developers side by side  
+✅ **Head to Head** — Put up to six developers side by side  
 ✅ **Share Cards** — Images sized for stories  
 ✅ **Time Machine** — Compare this year with earlier ones  
 ✅ **Generated Soundtrack** — Off until you turn it on  
@@ -228,7 +228,7 @@ No token yet? **http://localhost:3000/demo** still plays, using made-up data.
 - `GET /about` — Questions and answers
 - `GET /blog` — Posts about how it works
 - `GET /:username` — Someone's year
-- `GET /vs/:a/:b` — Two people compared
+- `GET /vs/:a/:b` — Two to six people compared, one name after another
 - `GET /sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/llms.txt` — For search engines and AI assistants
 
 ---
