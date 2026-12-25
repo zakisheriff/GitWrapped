@@ -53,7 +53,7 @@ export function buildDeck(wrapped: Wrapped): Chapter[] {
       id: "repos", label: "Your top repos", scene: "glow", palette: "violet", ms: 900, waits: true, share: "repos", Component: Repos,
     },
     wrapped.years.length > 1 && {
-      id: "years", label: "Your years on GitHub", scene: "tunnel", palette: "violet", ms: 5200, share: "years", Component: TimeMachine,
+      id: "years", label: "Your years on GitHub", scene: "tunnel", palette: "violet", ms: 7600, share: "years", Component: TimeMachine,
     },
     { id: "outro", label: "The end of the year", scene: "ripple", palette: "violet", ms: 4200, Component: Outro },
     { id: "cards", label: "Your share cards", scene: "glow", palette: "coral", ms: 900, Component: Cards },

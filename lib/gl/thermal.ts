@@ -10,7 +10,7 @@ const FRAGMENT = `
 precision highp float;
 varying vec2 v;
 uniform vec2 size;
-uniform float time, slide;
+uniform float time, slide, travel, rush;
 uniform vec3 above, below;
 uniform sampler2D mark;
 uniform float marked, focus, cap, reach;
@@ -50,19 +50,25 @@ float arcs(vec2 q){
   float two = bump(length(b) + wob - .64, .09) + .6 * bump(length(b) + wob - .42, .07);
   return (one + two) * (.86 + .14 * sin(time * .5)) * smoothstep(.12, .3, abs(q.y));
 }
-// Light streaks rushing past.
+// Light streaks shooting out of the middle. travel is how far we have flown, rush is how hard we are flying.
 float tunnel(vec2 q){
   float r = length(q), angle = atan(q.y, q.x) / 6.2832 + .5, f = 0.;
   for (int layer = 0; layer < 3; layer++) {
     float l = float(layer), count = 13. + l * 6.;
     float cell = floor(angle * count), offset = fract(angle * count) - .5;
     float h = hash(vec2(cell, l * 7.3));
-    float head = fract(h * 5. + time * (.13 + h * .12));
+    float flight = h * 5. + travel * (.13 + h * .12);
+    float head = fract(flight);
+    // Every new streak picks a new lane, so a fast flight never repeats itself.
+    float lane = hash(vec2(cell + 3.1, l * 5.7 + mod(floor(flight), 97.)));
     float radius = head * head * 1.3;
-    float body = smoothstep(radius - .28 * head - .02, radius, r) * (1. - smoothstep(radius, radius + .025, r));
-    f += body * bump(offset - (h - .5) * .4, .05 + .11 * head) * step(.35, h);
+    float tail = (.28 + .3 * rush) * head + .02;
+    float body = smoothstep(radius - tail, radius, r) * (1. - smoothstep(radius, radius + .025, r));
+    f += body * bump(offset - (lane - .5) * .4, (.05 + .11 * head) * (1. - .3 * rush)) * step(.35 - .15 * rush, lane);
   }
-  return f * smoothstep(.1, .5, r) * 1.3;
+  // The middle stays dark behind the type, and opens up while we fly.
+  float open = smoothstep(mix(.1, .0, rush), mix(.5, .16, rush), r);
+  return f * open * 1.3 + smoothstep(.4, 1.1, r) * (.1 + .12 * rush);
 }
 // A window seat with everything happening outside it.
 float portal(vec2 q){
@@ -137,14 +143,16 @@ export class Thermal {
     return program && new Thermal(canvas, program);
   }
 
-  /** slide runs 0 to 1 as `below` scrolls up to replace `above`. */
-  draw(time: number, above: Layer, below: Layer = above, slide = 0) {
+  /** slide runs 0 to 1 as `below` scrolls up to replace `above`. flight only moves the tunnel. */
+  draw(time: number, above: Layer, below: Layer = above, slide = 0, flight = { travel: time, rush: 0 }) {
     const { program, canvas } = this;
     const pack = ({ scene, palette, level }: Layer) =>
       [SCENES.indexOf(scene), PALETTES.indexOf(palette), level] as const;
     program.set("size", canvas.width, canvas.height);
     program.set("time", time);
     program.set("slide", slide);
+    program.set("travel", flight.travel);
+    program.set("rush", flight.rush);
     program.set("above", ...pack(above));
     program.set("below", ...pack(below));
     program.draw();

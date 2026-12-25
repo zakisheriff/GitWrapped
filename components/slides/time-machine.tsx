@@ -22,11 +22,18 @@ function remark(years: YearTotal[], index: number) {
 }
 
 export function TimeMachine({ wrapped }: SlideProps) {
-  const { active } = useSlide();
+  const { active, rush } = useSlide();
   const { years } = wrapped;
-  const phase = usePhase(200, 1000, 2900);
+  // Title, note, the jump itself, then the year we land in.
+  const phase = usePhase(200, 1000, 2900, 5000);
   const [chosen, setChosen] = useState(0);
   useEffect(() => { if (!active) setChosen(0); }, [active]);
+  useEffect(() => { if (phase === 3) rush(1900); }, [phase, rush]);
+  const visit = (index: number) => {
+    if (index === chosen) return;
+    rush(650, index > chosen ? 1 : -1);
+    setChosen(index);
+  };
 
   return (
     <div className="stack center">
@@ -34,20 +41,20 @@ export function TimeMachine({ wrapped }: SlideProps) {
         <h2 className="title">One more thing</h2>
         <Beat show={phase >= 2}><p className="note">We found your old contribution graphs. Next stop, {years[0].year}.</p></Beat>
       </Beat>
-      <Beat show={phase >= 3} className="fill">
+      <Beat show={phase >= 4} className="fill">
         <p className="lead">{chosen === 0 ? "Your first year" : "Your year"}</p>
         <Roll as="h2" className="big" value={years[chosen].year} grouped={false} />
-        <Roll className="huge" value={active && phase >= 3 ? years[chosen].total : 0} />
+        <Roll className="huge" value={active && phase >= 4 ? years[chosen].total : 0} />
         <p className="lead">contributions</p>
         <p key={chosen} className="note two-lines fresh">{remark(years, chosen)}</p>
         <div className="years">
           {years.length <= SEGMENT_LIMIT ? (
-            <GlassSegmented options={years.map(({ year }) => String(year))} value={chosen} onChange={setChosen} aria-label="Choose a year" />
+            <GlassSegmented options={years.map(({ year }) => String(year))} value={chosen} onChange={visit} aria-label="Choose a year" />
           ) : (
             <>
               <GlassSlider
                 min={0} max={years.length - 1} step={1} value={chosen} tint="var(--ink)"
-                onChange={(value) => setChosen(Math.round(value))}
+                onChange={(value) => visit(Math.round(value))}
                 aria-label="Choose a year" aria-valuetext={String(years[chosen].year)}
               />
               <p className="ends"><span>{years[0].year}</span><span>{years.at(-1)!.year}</span></p>

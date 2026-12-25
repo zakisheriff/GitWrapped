@@ -17,6 +17,9 @@ import { Swap } from "./swap";
 const SHARING = { idle: "Share this story", busy: "Drawing your card…", failed: "That failed. Try again" };
 const GLIDE = 1150;
 const SWIPE = 620;
+/** How fast the light streaks fly: drifting along, and in a time jump. */
+const CRUISE = 2.4;
+const JUMP = 10;
 
 type Glide = { from: number; to: number; speed: number; time: number; started: number };
 
@@ -42,6 +45,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   const position = useRef(0);
   const glide = useRef<Glide>({ from: 0, to: 0, speed: 0, time: 1, started: -Infinity });
   const speed = useRef(0);
+  const jump = useRef({ until: 0, way: 1 });
   const drag = useRef<{ x: number; y: number; from: number; at: number; vertical: boolean } | null>(null);
   const dragged = useRef(false);
   const soundtrack = useRef<Soundtrack | null>(null);
@@ -67,6 +71,8 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     const thermal = Thermal.create(surface);
     const still = reducedMotion();
     const levels = deck.map(() => 0);
+    let travel = 40;
+    let pace = CRUISE;
     let frame = 0;
     let last = performance.now();
     let before = position.current;
@@ -96,6 +102,10 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
         if (slide === current.current) levels[slide] = still ? 1 : level + (1 - level) * (1 - Math.exp(-elapsed * 1.7));
         else if (Math.abs(slide - at) >= 1) levels[slide] = 0.12;
       });
+      const jumping = now < jump.current.until;
+      pace += ((jumping ? JUMP * jump.current.way : CRUISE) - pace) * (1 - Math.exp(-elapsed * (jumping ? 5 : 2.6)));
+      if (!still) travel += pace * elapsed;
+      const rushing = Math.min(Math.max((Math.abs(pace) - CRUISE) / (JUMP - CRUISE), 0), 1);
       const top = Math.min(Math.max(Math.floor(at), 0), deck.length - 1);
       const bottom = Math.min(top + 1, deck.length - 1);
       thermal?.draw(
@@ -103,6 +113,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
         { ...deck[top], level: levels[top] },
         { ...deck[bottom], level: levels[bottom] },
         Math.min(Math.max(at - top, 0), 1),
+        { travel, rush: rushing },
       );
       frame = requestAnimationFrame(tick);
     };
@@ -197,6 +208,10 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     }
   }, [wrapped]);
 
+  const rush = useCallback((ms: number, way: 1 | -1 = 1) => {
+    jump.current = { until: performance.now() + ms, way };
+  }, []);
+
   const release = useCallback(() => {
     setReleased((before) => (before.has(current.current) ? before : new Set(before).add(current.current)));
   }, []);
@@ -224,7 +239,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
               inert={at !== index}
               aria-label={slide.label}
             >
-              <SlideContext value={{ active: at === index || at === leaving, release }}>
+              <SlideContext value={{ active: at === index || at === leaving, release, rush }}>
                 <slide.Component wrapped={wrapped} share={share} />
               </SlideContext>
             </section>

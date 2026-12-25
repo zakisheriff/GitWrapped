@@ -7,9 +7,11 @@ type SlideState = {
   active: boolean;
   /** Lets the progress bar run on chapters that wait for an answer first. */
   release: () => void;
+  /** Shoots the light streaks past for a moment. way is 1 for forwards in time, -1 for backwards. */
+  rush: (ms: number, way?: 1 | -1) => void;
 };
 
-export const SlideContext = createContext<SlideState>({ active: false, release: () => {} });
+export const SlideContext = createContext<SlideState>({ active: false, release: () => {}, rush: () => {} });
 export const useSlide = () => useContext(SlideContext);
 
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
