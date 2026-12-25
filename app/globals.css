@@ -41,7 +41,7 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* Film grain inside the letters, to match the waves behind them. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   h1, .title, .big, .huge, .lead, .year-mark, .title strong {
-    background: url("/grain.svg") 0 0 / 165px, var(--fill, var(--ink));
+    background: url("/grain.svg") 0 0 / 150px, var(--fill, var(--ink));
     background-blend-mode: overlay;
     -webkit-background-clip: text;
     background-clip: text;
