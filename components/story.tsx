@@ -1,9 +1,10 @@
 "use client";
 
 import { GlassButton } from "@zakisheriff/liquid-glass";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { INK } from "@/lib/gl/palette";
-import { Thermal } from "@/lib/gl/thermal";
+import { takeStage } from "@/lib/gl/stage";
 import { shareSpec, type ShareKind } from "@/lib/share";
 import { shareImage, shareOrSave } from "@/lib/share-image";
 import { nextTrackIndex, Soundtrack, TRACKS } from "@/lib/sound";
@@ -41,7 +42,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   const [trackIndex, setTrackIndex] = useState<number | null>(null);
   const [sharing, setSharing] = useState<"idle" | "busy" | "failed">("idle");
 
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const position = useRef(0);
   const glide = useRef<Glide>({ from: 0, to: 0, speed: 0, time: 1, started: -Infinity });
@@ -67,12 +68,11 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   }, [deck.length]);
 
   // One loop moves the page and its background together, so they can never drift apart.
-  useEffect(() => {
-    const surface = canvas.current!;
-    const thermal = Thermal.create(surface);
+  useLayoutEffect(() => {
+    const { surface, thermal, warm } = takeStage(host.current!);
     const still = reducedMotion();
     // Each chapter warms up once. After that it keeps flowing, so scrolling back never restarts it.
-    const levels = deck.map<number>((_, slide) => (slide ? 0.12 : 0));
+    const levels = deck.map<number>((_, slide) => (slide ? 0.12 : Number(warm)));
     let travel = 40;
     let pace = CRUISE;
     let frame = 0;
@@ -118,11 +118,10 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       );
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    tick(performance.now());
     return () => {
       cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
-      thermal?.dispose();
     };
   }, [deck]);
 
@@ -160,6 +159,15 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
   }, [go]);
 
   useEffect(() => () => soundtrack.current?.dispose(), []);
+
+  // Home is fetched while the story plays, so leaving never has to wait for it.
+  const router = useRouter();
+  useEffect(() => {
+    const fetchHome = () => router.prefetch("/", { kind: "full" });
+    fetchHome();
+    const timer = setInterval(fetchHome, 4 * 60_000);
+    return () => clearInterval(timer);
+  }, [router]);
 
   const onPointerDown = (event: PointerEvent) => {
     dragged.current = false;
@@ -230,7 +238,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
         if (dragged.current) event.stopPropagation();
       }}
     >
-      <canvas ref={canvas} className="backdrop" aria-hidden="true" />
+      <div ref={host} className="backdrop" aria-hidden="true" />
       <div ref={track} className="track">
         {deck.map((slide, at) =>
           Math.abs(at - index) > 1 ? null : (

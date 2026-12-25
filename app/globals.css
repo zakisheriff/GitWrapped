@@ -29,6 +29,7 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* As tall as the screen gets, so it holds still while the browser bars shrink and grow. */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
+.backdrop canvas { display: block; width: 100%; height: 100%; }
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
 .title, .big, .huge, .lead, .year-mark, .wide { font-stretch: 125%; text-wrap: balance; }
@@ -120,8 +121,8 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 ::view-transition { background: var(--page); }
 ::view-transition-group(*) { animation-duration: 0.65s; animation-timing-function: var(--out); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
-::view-transition-old(.page) { transform-origin: 50% 50vh; animation: page-out 0.35s ease-in both; }
-::view-transition-new(.page) { transform-origin: 50% 50vh; animation: page-in 0.75s 0.08s var(--out) both; }
+::view-transition-old(.page) { transform-origin: 50% 50vh; animation: page-out 0.24s ease-out both; }
+::view-transition-new(.page) { transform-origin: 50% 50vh; animation: page-in 0.7s 0.03s var(--out) both; }
 @keyframes page-out { to { opacity: 0; transform: scale(1.04); } }
 @keyframes page-in { from { opacity: 0; transform: scale(0.92); } }
 @media (prefers-reduced-motion: reduce) {

@@ -39,7 +39,8 @@ export function Charm({ status, active }: { status: StatusId; active: boolean })
     if (!active) return;
     let stop = () => {};
     // Building the shape takes a moment, so it waits until the page has stopped gliding.
-    const timer = setTimeout(() => { stop = animate(canvas.current!, status); }, 1300);
+    // Leaving the story in the meantime takes the canvas away.
+    const timer = setTimeout(() => { if (canvas.current) stop = animate(canvas.current, status); }, 1300);
     return () => {
       clearTimeout(timer);
       stop();

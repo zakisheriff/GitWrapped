@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSegmented } from "@zakisheriff/liquid-glass";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import { INK, type Palette } from "@/lib/gl/palette";
 import type { Scene } from "@/lib/gl/thermal";
 import type { Lockup } from "@/lib/gl/wordmark";
@@ -20,18 +20,29 @@ const THEMES: Theme[] = [
 ];
 const STORAGE_KEY = "git-wrapped-theme";
 
-export function Landing({ year, typed }: { year: number; typed: Typed }) {
-  const [chosen, setChosen] = useState(0);
-  const { name, scene, palette, lockup } = THEMES[chosen];
+const watchers = new Set<() => void>();
+/** Only used where the browser refuses to save anything. */
+let picked = THEMES[0].name;
 
-  useEffect(() => {
-    const saved = THEMES.findIndex((theme) => theme.name === localStorage.getItem(STORAGE_KEY));
-    if (saved > 0) setChosen(saved);
-  }, []);
-  const choose = (index: number) => {
-    setChosen(index);
-    localStorage.setItem(STORAGE_KEY, THEMES[index].name);
-  };
+const watchTheme = (changed: () => void) => {
+  watchers.add(changed);
+  return () => { watchers.delete(changed); };
+};
+function savedTheme() {
+  let name: string | null = picked;
+  try { name = localStorage.getItem(STORAGE_KEY) ?? picked; } catch {}
+  return Math.max(THEMES.findIndex((theme) => theme.name === name), 0);
+}
+function choose(index: number) {
+  picked = THEMES[index].name;
+  try { localStorage.setItem(STORAGE_KEY, picked); } catch {}
+  watchers.forEach((changed) => changed());
+}
+
+export function Landing({ year, typed }: { year: number; typed: Typed }) {
+  // Read before the first picture, so coming back never shows another theme first.
+  const chosen = useSyncExternalStore(watchTheme, savedTheme, () => 0);
+  const { name, scene, palette, lockup } = THEMES[chosen];
 
   return (
     <main className="landing" data-theme-name={name} style={{ "--ink": INK[palette] } as CSSProperties}>

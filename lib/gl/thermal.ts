@@ -178,6 +178,15 @@ export class Thermal {
     this.program.set("reach", size.reach);
   }
 
+  /** Takes the lettering away again. */
+  clearMark() {
+    this.program.set("marked", 0);
+  }
+
+  get lost() {
+    return this.program.gl.isContextLost();
+  }
+
   dispose() {
     this.program.gl.deleteTexture(this.texture);
     this.program.dispose();

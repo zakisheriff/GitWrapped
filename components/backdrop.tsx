@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Palette } from "@/lib/gl/palette";
-import { Thermal, type Scene } from "@/lib/gl/thermal";
+import { takeStage } from "@/lib/gl/stage";
+import type { Scene } from "@/lib/gl/thermal";
 import { drawWordmark, type Lockup } from "@/lib/gl/wordmark";
 import { reducedMotion } from "./slide";
 
@@ -15,7 +16,7 @@ type Props = {
 
 /** The story's background, for pages that are not a story. */
 export function Backdrop(props: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const wanted = useRef(props);
   const refresh = useRef(() => {});
   useEffect(() => {
@@ -23,9 +24,9 @@ export function Backdrop(props: Props) {
     refresh.current();
   });
 
-  useEffect(() => {
-    const surface = canvas.current!;
-    const thermal = Thermal.create(surface);
+  // Before the page is first shown. A normal effect only runs once the page change has finished.
+  useLayoutEffect(() => {
+    const { surface, thermal, warm } = takeStage(host.current!);
     const slot = document.querySelector<HTMLElement>("[data-wordmark]");
     if (!thermal) {
       if (slot) slot.dataset.plain = "true";
@@ -35,9 +36,10 @@ export function Backdrop(props: Props) {
     const lettering = document.createElement("canvas");
     const family = getComputedStyle(document.body).fontFamily;
     let shown = wanted.current;
-    let level = still ? 1 : 0;
+    let level = still || warm ? 1 : 0;
     let placed = "";
-    let ready = false;
+    const faces = ["900 expanded", "900 condensed", "500 condensed"].map((face) => `${face} 20px ${family}`);
+    let ready = faces.every((face) => document.fonts.check(face));
     let live = true;
     let frame = 0;
     let last = performance.now();
@@ -91,20 +93,19 @@ export function Backdrop(props: Props) {
     const redraw = () => { if (still) draw(0); };
     refresh.current = redraw;
 
-    Promise.all(["900 expanded", "900 condensed", "500 condensed"].map((face) => document.fonts.load(`${face} 20px ${family}`))).finally(() => {
+    Promise.all(faces.map((face) => document.fonts.load(face))).finally(() => {
       ready = live;
       if (live && still) draw(0);
     });
     const watcher = new ResizeObserver(redraw);
     watcher.observe(surface);
-    if (!still) frame = requestAnimationFrame(draw);
+    draw(performance.now());
     return () => {
       live = false;
       refresh.current = () => {};
       cancelAnimationFrame(frame);
       watcher.disconnect();
-      thermal.dispose();
     };
   }, []);
-  return <canvas ref={canvas} className="backdrop" aria-hidden="true" />;
+  return <div ref={host} className="backdrop" aria-hidden="true" />;
 }
