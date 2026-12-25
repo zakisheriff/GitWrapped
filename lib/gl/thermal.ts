@@ -1,7 +1,7 @@
 import { PALETTES, RAMP_GLSL, type Palette } from "./palette";
 import { createProgram, type Program } from "./program";
 
-export const SCENES = ["ripple", "flow", "arcs", "tunnel", "portal", "glow"] as const;
+export const SCENES = ["ripple", "flow", "arcs", "tunnel", "portal", "glow", "banner"] as const;
 export type Scene = (typeof SCENES)[number];
 export type Layer = { scene: Scene; palette: Palette; level: number };
 
@@ -11,6 +11,8 @@ varying vec2 v;
 uniform vec2 size;
 uniform float time, slide;
 uniform vec3 above, below;
+uniform sampler2D mark;
+uniform float marked, focus;
 ${RAMP_GLSL}
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -74,25 +76,48 @@ float glow(vec2 q){
   float a = noise(q * 1.6 + time * .08), b = noise(q * 1.6 - time * .07 + 20.);
   return (a + b) * .5 * smoothstep(.22, .75, length(q)) * smoothstep(.35, .75, max(a, b)) * .3;
 }
+// One wide river of heat, running behind the wordmark.
+float banner(vec2 q){
+  float y = q.y - focus;
+  vec2 w = vec2(noise(q * 1.5 + time * .09), noise(q * 1.5 + 14. - time * .07)) - .5;
+  float n = noise(q * vec2(1.7, 2.6) + w * 1.9 + vec2(time * .08, 3.));
+  float river = 1. - smoothstep(.07, .33, abs(y + w.x * .34 + q.x * .1));
+  return river * (.6 + .62 * n);
+}
+// A blurred copy of the lettering, sharper at the start than at the end.
+float lettering(vec2 at){
+  float spread = mix(.0011, .0042, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)), sum = 0.;
+  for (int i = 0; i < 20; i++) {
+    float f = float(i) + .5, a = f * 2.39996, r = sqrt(f / 20.) * spread;
+    sum += texture2D(mark, at + vec2(cos(a) * size.y / size.x, sin(a)) * r).r;
+  }
+  return sum / 20.;
+}
 float field(float scene, vec2 q){
   if (scene < .5) return ripple(q);
   if (scene < 1.5) return flow(q);
   if (scene < 2.5) return arcs(q);
   if (scene < 3.5) return tunnel(q);
   if (scene < 4.5) return portal(q);
-  return glow(q);
+  if (scene < 5.5) return glow(q);
+  return banner(q);
 }
 void main(){
   float y = 1. - v.y + slide;
   vec3 layer = y < 1. ? above : below;
   vec2 q = vec2(v.x - .5, fract(min(y, 1.9999)) - .5) * vec2(size.x / size.y, 1.);
-  vec3 color = heat(layer.y, field(layer.x, q) * layer.z);
+  float hot = field(layer.x, q) * layer.z;
+  // Cooling the field to nothing drags every edge back through the whole ramp.
+  if (marked > .5) hot *= 1. - smoothstep(.12, .8, lettering(v));
+  vec3 color = heat(layer.y, hot);
   float grain = hash(gl_FragCoord.xy + fract(time) * 61.) - .5;
   color += grain * (.035 + .13 * max(color.r, max(color.g, color.b)) - .013);
   gl_FragColor = vec4(color, 1.);
 }`;
 
 export class Thermal {
+  private texture: WebGLTexture | null = null;
+
   private constructor(private canvas: HTMLCanvasElement, private program: Program) {}
 
   static create(canvas: HTMLCanvasElement) {
@@ -113,7 +138,23 @@ export class Thermal {
     program.draw();
   }
 
+  /** Cuts white lettering out of the heat. focus is its centre, from -0.5 to 0.5. */
+  setMark(source: HTMLCanvasElement, focus: number) {
+    const { gl } = this.program;
+    if (!this.texture) {
+      this.texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    this.program.set("marked", 1);
+    this.program.set("focus", focus);
+  }
+
   dispose() {
+    this.program.gl.deleteTexture(this.texture);
     this.program.dispose();
   }
 }
