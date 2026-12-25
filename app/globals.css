@@ -59,13 +59,22 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* White fills need dark lettering. */
 .light { color: #111 !important; }
 
-/* A pill of moving heat. The glass button on top bends it. */
-.spectrum { position: relative; isolation: isolate; border-radius: 99px; --heat: linear-gradient(100deg, #ff7566, #a49bff 18%, #c9f2ff 34%, #4fc9cf 50%, #c9f2ff 66%, #a49bff 82%, #ff7566); }
-.spectrum::before, .spectrum::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--heat) 0 0 / 300% 100%; animation: heat 7s linear infinite; }
-.spectrum::before { inset: -3px; filter: blur(15px); opacity: 0.75; transition: opacity 0.4s, inset 0.4s var(--out); }
-.spectrum:hover::before, .spectrum:focus-within::before { opacity: 1; inset: -7px; }
-.spectrum > * { width: 100%; color: #111 !important; font-weight: 700; }
+/* Moving heat. It is painted on the glass button itself, so nothing is left behind on a drag and hover cannot tint it. */
+.spectrum.lg-button {
+  color: #111; font-weight: 700;
+  background-image: linear-gradient(100deg, #ff7566, #a49bff 18%, #c9f2ff 34%, #4fc9cf 50%, #c9f2ff 66%, #a49bff 82%, #ff7566);
+  background-size: 300% 100%; animation: heat 7s linear infinite, halo 7s linear infinite;
+}
 @keyframes heat { to { background-position: -150% 0; } }
+/* The glow follows whichever colours are at the two ends. */
+@keyframes halo {
+  0%, 100% { box-shadow: -7px 0 22px #ff7566a0, 7px 0 22px #c9f2ff90; }
+  17% { box-shadow: -7px 0 22px #a49bffa0, 7px 0 22px #a49bffa0; }
+  34% { box-shadow: -7px 0 22px #c9f2ff90, 7px 0 22px #ff7566a0; }
+  50% { box-shadow: -7px 0 22px #4fc9cfa0, 7px 0 22px #a49bffa0; }
+  66% { box-shadow: -7px 0 22px #c9f2ff90, 7px 0 22px #c9f2ff90; }
+  83% { box-shadow: -7px 0 22px #a49bffa0, 7px 0 22px #4fc9cfa0; }
+}
 
 /* Two texts, one spot. */
 .swap { display: inline-grid; justify-items: center; }
@@ -77,6 +86,6 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .ask input { user-select: text; -webkit-user-select: text; }
 
 @media (prefers-reduced-motion: reduce) {
-  .spectrum::before, .spectrum::after { animation: none; }
+  .spectrum.lg-button { animation: none; box-shadow: 0 0 22px #a49bffa0; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-delay: 0s !important; }
 }

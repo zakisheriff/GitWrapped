@@ -9,7 +9,7 @@ import { isLogin, loadWrapped } from "@/lib/wrapped";
 type Props = { params: Promise<{ left: string; right: string }> };
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Head to head | Git Wrapped" };
+export const metadata: Metadata = { title: "Head to Head | Git Wrapped" };
 
 export default async function VersusPage({ params }: Props) {
   const { left, right } = await params;

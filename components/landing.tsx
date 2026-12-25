@@ -35,7 +35,7 @@ export function Landing({ year }: { year: number }) {
     <main className="landing" data-theme-name={name} style={{ "--ink": INK[palette] } as CSSProperties}>
       <Backdrop scene={scene} palette={palette} wordmark={{ year, lockup }} />
       <h1 data-wordmark><span>Git Wrapped</span></h1>
-      <HeroForms year={year} />
+      <HeroForms />
       <GlassSegmented options={THEMES.map((theme) => theme.name)} value={chosen} onChange={choose} aria-label="Theme" className="themes" />
     </main>
   );

@@ -87,10 +87,10 @@ float banner(vec2 q){
   return river * (.6 + .62 * n);
 }
 // A blurred copy of the lettering, sharper at the start than at the end.
-float lettering(vec2 at, float extra){
+float lettering(vec2 at){
   if (abs(1. - at.y - .5 - focus) > reach) return 0.;
   float soft = marked > 1.5 ? .022 : .048;
-  float spread = (mix(.013, soft, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8)) + extra) * cap, sum = 0.;
+  float spread = (mix(.013, soft, smoothstep(.45, .9, at.x + (1. - at.y - .5 - focus) * .8))) * cap, sum = 0.;
   for (int i = 0; i < 20; i++) {
     float f = float(i) + .5, a = f * 2.39996, r = sqrt(f / 20.) * spread;
     sum += texture2D(mark, at + vec2(cos(a) * size.y / size.x, sin(a)) * r).r;
@@ -112,11 +112,10 @@ void main(){
   vec2 q = vec2(v.x - .5, fract(min(y, 1.9999)) - .5) * vec2(size.x / size.y, 1.);
   float hot = field(layer.x, q) * layer.z;
   // Cooling the field to nothing drags every edge back through the whole ramp.
-  float letter = marked > .5 ? lettering(v, 0.) : 0.;
+  float letter = marked > .5 ? lettering(v) : 0.;
   if (marked > 1.5) {
-    // Solid letters: the waves make room, then the edge heats up into the ink.
-    hot *= 1. - .9 * smoothstep(.0, .55, lettering(v, .14));
-    hot = mix(hot, .4 * layer.z, smoothstep(.04, .5, letter));
+    // Solid letters: the waves cool right at the edge, which leaves a thin clean outline.
+    hot *= 1. - smoothstep(.0, .34, letter);
   } else hot *= 1. - smoothstep(.12, .8, letter);
   vec3 color = heat(layer.y, hot);
   if (marked > 1.5) {

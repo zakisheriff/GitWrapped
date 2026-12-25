@@ -19,7 +19,7 @@ export function Versus({ wrapped }: SlideProps) {
       <p className="note">Put your {wrapped.year} next to theirs.</p>
       <form className="ask" onSubmit={compare}>
         <HandleInput value={rival} onChange={setRival} placeholder="Their GitHub handle" label="Your friend’s GitHub handle" />
-        <Spectrum><GlassButton type="submit" variant="clear">Compare</GlassButton></Spectrum>
+        <Spectrum type="submit">Compare</Spectrum>
       </form>
     </div>
   );

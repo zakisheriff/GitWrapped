@@ -1,32 +1,30 @@
 .landing, .notice { position: relative; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
 /* Pinned to the top, so the wordmark holds still while the form grows. */
-.landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 13svh; transition: color 0.6s; }
+.landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 17svh; transition: color 0.6s; }
 .landing .themes { margin-top: 0.4rem; }
-.landing .lead { min-height: 3.9em; color: var(--ink); }
-/* The friend field opens sideways on wide screens and downwards on phones. */
-.duel { --morph: 0.65s cubic-bezier(0.3, 1.15, 0.4, 1); width: min(100%, 25rem); display: flex; align-items: center; transition: width var(--morph); }
-.duel[data-versus="true"] { width: min(100%, 38rem); }
-.you { flex: 1 1 0; min-width: 0; }
-.friend { flex: 0 1 0; min-width: 0; opacity: 0; filter: blur(8px); visibility: hidden; transition: flex-grow var(--morph), opacity 0.3s, filter 0.4s, visibility 0s 0.4s; }
-.friend > div { display: flex; align-items: center; min-width: 0; overflow: clip; overflow-clip-margin: 24px; }
-.friend > div > :last-child { flex: 1; min-width: 0; }
-.friend > div > span { padding-left: 12px; margin-right: 12px; }
-[data-versus="true"] > .friend { flex-grow: 1.2; opacity: 1; filter: none; visibility: visible; transition: flex-grow var(--morph), opacity 0.45s 0.12s, filter 0.5s 0.1s, visibility 0s; }
+/* The gap for the friend opens sideways on wide screens and downwards on phones. The fields never
+   change size: their glass edge is drawn for one width and smears if it is stretched. */
+.duel { --field: 15rem; --morph: 0.65s cubic-bezier(0.3, 1.15, 0.4, 1); display: flex; justify-content: center; align-items: center; }
+.you { flex: none; width: var(--field); }
+.friend { flex: none; width: 0; opacity: 0; visibility: hidden; clip-path: inset(-40px 0); transition: width var(--morph), clip-path var(--morph), opacity 0.25s, visibility 0s 0.65s; }
+.friend > div { display: flex; align-items: center; }
+.friend > div > span { flex: none; width: 2.75rem; text-align: center; }
+.friend > div > :last-child { flex: none; width: var(--field); }
+[data-versus="true"] > .friend { width: calc(var(--field) + 2.75rem); opacity: 1; visibility: visible; clip-path: inset(-40px); transition: width var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
 .duel > .spectrum { flex: none; margin-left: 12px; }
-@media (max-width: 640px) {
-  .duel, .duel[data-versus="true"] { width: min(100%, 25rem); display: grid; }
-  .friend { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--morph), opacity 0.3s, filter 0.4s, visibility 0s 0.4s; }
-  [data-versus="true"] > .friend { grid-template-rows: 1fr; transition: grid-template-rows var(--morph), opacity 0.45s 0.12s, filter 0.5s 0.1s, visibility 0s; }
-  .friend > div { flex-direction: column; align-items: stretch; min-height: 0; }
-  .friend > div > span { padding: 6px 0; margin: 0; }
-  .friend > div > :last-child { flex: none; }
+@media (max-width: 760px) {
+  .duel { --field: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; width: min(100%, 25rem); }
+  .friend, [data-versus="true"] > .friend { display: grid; width: 100%; }
+  .friend { grid-template-rows: 0fr; clip-path: inset(0 -40px); transition: grid-template-rows var(--morph), clip-path var(--morph), opacity 0.25s, visibility 0s 0.65s; }
+  [data-versus="true"] > .friend { grid-template-rows: 1fr; transition: grid-template-rows var(--morph), clip-path var(--morph), opacity 0.45s 0.12s, visibility 0s; }
+  .friend > div { flex-direction: column; min-height: 0; }
+  .friend > div > span { width: auto; padding: 6px 0; }
   .duel > .spectrum { margin: 12px 0 0; }
 }
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 /* The shader paints the wordmark into this box. The text shows only if it cannot. */
-.landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(0.5rem, 3svh, 2rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
+.landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
 .landing h1[data-drawn] span { opacity: 0; }
-.landing .lead { max-width: 25rem; }
 .logo svg { width: 48px; display: block; }
 .notice { --ink: var(--coral); color: var(--ink); }
 .notice p { max-width: 26rem; }

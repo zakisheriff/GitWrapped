@@ -8,7 +8,7 @@ import { Spectrum } from "./spectrum";
 import { Swap } from "./swap";
 
 /** One form that grows a second field, so switching modes never swaps anything out. */
-export function HeroForms({ year }: { year: number }) {
+export function HeroForms() {
   const router = useRouter();
   const [versus, setVersus] = useState(false);
   const [you, setYou] = useState("");
@@ -24,14 +24,6 @@ export function HeroForms({ year }: { year: number }) {
 
   return (
     <>
-      <p className="lead">
-        <Swap second={versus}>
-          {[
-            `Your ${year} on GitHub, played back to you. The streaks, the all-nighters, the repo you swore you’d finish.`,
-            `Put your ${year} next to a friend’s. Commits, streaks, active days and stars.`,
-          ]}
-        </Swap>
-      </p>
       <form className="duel" data-versus={versus} onSubmit={open}>
         <div className="you"><HandleInput value={you} onChange={setYou} placeholder="@you" label="Your GitHub handle" /></div>
         <div className="friend" inert={!versus}>
@@ -40,16 +32,14 @@ export function HeroForms({ year }: { year: number }) {
             <HandleInput value={friend} onChange={setFriend} placeholder="@friend" label="Your friend’s GitHub handle" required={versus} />
           </div>
         </div>
-        <Spectrum>
-          <GlassButton type="submit" variant="clear" aria-label={action} disabled={pending}>
-            <Swap second={versus}>{["Unwrap it", "Compare"]}</Swap>
-          </GlassButton>
+        <Spectrum type="submit" aria-label={action} disabled={pending}>
+          <Swap second={versus}>{["Unwrap it", "Compare"]}</Swap>
         </Spectrum>
       </form>
       <div className="row">
         <GlassButton href="/demo" variant="clear">Watch the demo</GlassButton>
-        <GlassButton variant="clear" aria-label={versus ? "Just my year" : "Head to head"} onClick={() => setVersus(!versus)}>
-          <Swap second={versus}>{["Head to head", "Just my year"]}</Swap>
+        <GlassButton variant="clear" aria-label={versus ? "Just my year" : "Head to Head"} onClick={() => setVersus(!versus)}>
+          <Swap second={versus}>{["Head to Head", "Just my year"]}</Swap>
         </GlassButton>
       </div>
     </>
