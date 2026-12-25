@@ -6,11 +6,13 @@ import type { CSSProperties } from "react";
 import { AddRival } from "@/components/add-rival";
 import { Avatar } from "@/components/avatar";
 import { Backdrop } from "@/components/backdrop";
+import { HomeButton } from "@/components/home-button";
+import { Cross } from "@/components/icons";
 import { Notice } from "@/components/notice";
 import { ShareDuel } from "@/components/share-duel";
 import { num } from "@/lib/format";
 import { GitHubError, type GitHubErrorKind } from "@/lib/github";
-import { readable } from "@/lib/retry";
+import { readable, withoutLink } from "@/lib/retry";
 import { pageMetadata, SITE } from "@/lib/site";
 import type { Wrapped } from "@/lib/types";
 import { buildDuel, MAX_PLAYERS, standings, versusPath, type Duel } from "@/lib/versus";
@@ -35,6 +37,10 @@ async function look(login: string): Promise<Wrapped | GitHubErrorKind> {
   });
 }
 
+const Remove = ({ duel, login }: { duel: Duel; login: string }) => (
+  <a href={withoutLink(duel.players.map((player) => player.login), login)} className="remove" aria-label={`Remove @${login}`}>{duel.players.length > 4 ? <Cross /> : "Remove"}</a>
+);
+
 /** Two people, side by side, with a bar showing how they split each total. */
 function Pair({ duel }: { duel: Duel }) {
   const { players: [a, b], rounds, winner, headline } = duel;
@@ -42,11 +48,14 @@ function Pair({ duel }: { duel: Duel }) {
     <GlassCard padding="0px" className="table-card">
       <div className="ring" style={{ "--long": Math.max(a.login.length, b.login.length) + 1 } as CSSProperties}>
         {duel.players.map(({ login, avatar }, side) => (
-          <a key={login} href={`/${login}`} className="corner">
-            <Avatar login={login} src={avatar} won={winner === side} />
-            {winner === side && <b>Winner</b>}
-            <span>@{login}</span>
-          </a>
+          <div key={login} className="seat">
+            <a href={`/${login}`} className="corner">
+              <Avatar login={login} src={avatar} won={winner === side} />
+              {winner === side && <b>Winner</b>}
+              <span>@{login}</span>
+            </a>
+            <Remove duel={duel} login={login} />
+          </div>
         ))}
         <i>vs</i>
       </div>
@@ -80,13 +89,14 @@ function Group({ duel }: { duel: Duel }) {
     <GlassCard padding="0px" className="table-card group" style={{ "--count": order.length, "--long": long } as CSSProperties}>
       <ol className="crowd">
         {order.map(({ login, avatar, score, at }) => (
-          <li key={login}>
+          <li key={login} className="seat">
             <a href={`/${login}`} className="corner" data-won={duel.winner === at}>
               <Avatar login={login} src={avatar} won={duel.winner === at} />
               {duel.winner === at && <b>Winner</b>}
               <span>@{login}</span>
               <strong aria-label={`${score} rounds won`}>{score}</strong>
             </a>
+            <Remove duel={duel} login={login} />
           </li>
         ))}
       </ol>
@@ -129,6 +139,7 @@ export default async function VersusPage({ params }: Props) {
   return (
     <main className="versus">
       <Backdrop scene="ripple" palette="lime" />
+      <div className="home-link"><HomeButton label="Back to home" /></div>
       <StarLink />
       {logins.length === 2 ? <Pair duel={duel} /> : <Group duel={duel} />}
       <ShareDuel duel={duel} />
