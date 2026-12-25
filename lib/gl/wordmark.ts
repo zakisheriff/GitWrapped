@@ -60,7 +60,7 @@ export function drawWordmark(canvas: HTMLCanvasElement, box: Box, lockup: Lockup
   const gap = EM * 0.1;
   const yearWidth = measure(heavy, digits, 3);
   const wordWidth = measure(light, "WRAPPED", 1);
-  const stacked = box.width / box.height < 4;
+  const stacked = box.width / box.height < 2.8;
   const lean = CAP * SLANT;
   const top = icon + gap + yearWidth + lean;
   const width = stacked ? Math.max(top, wordWidth + lean) : top + wordWidth;

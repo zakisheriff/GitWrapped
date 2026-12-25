@@ -10,7 +10,7 @@
 .friend { flex: 0 1 0; min-width: 0; opacity: 0; filter: blur(8px); visibility: hidden; transition: flex-grow var(--morph), opacity 0.3s, filter 0.4s, visibility 0s 0.4s; }
 .friend > div { display: flex; align-items: center; min-width: 0; overflow: clip; overflow-clip-margin: 24px; }
 .friend > div > :last-child { flex: 1; min-width: 0; }
-.friend span { padding-left: 12px; margin-right: 12px; }
+.friend > div > span { padding-left: 12px; margin-right: 12px; }
 [data-versus="true"] > .friend { flex-grow: 1.2; opacity: 1; filter: none; visibility: visible; transition: flex-grow var(--morph), opacity 0.45s 0.12s, filter 0.5s 0.1s, visibility 0s; }
 .duel > .spectrum { flex: none; margin-left: 12px; }
 @media (max-width: 640px) {
@@ -18,7 +18,7 @@
   .friend { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--morph), opacity 0.3s, filter 0.4s, visibility 0s 0.4s; }
   [data-versus="true"] > .friend { grid-template-rows: 1fr; transition: grid-template-rows var(--morph), opacity 0.45s 0.12s, filter 0.5s 0.1s, visibility 0s; }
   .friend > div { flex-direction: column; align-items: stretch; min-height: 0; }
-  .friend span { padding: 6px 0; margin: 0; }
+  .friend > div > span { padding: 6px 0; margin: 0; }
   .friend > div > :last-child { flex: none; }
   .duel > .spectrum { margin: 12px 0 0; }
 }
