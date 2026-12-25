@@ -63,6 +63,7 @@ export function Backdrop(props: Props) {
     };
     const draw = (now: number) => {
       fit();
+      ride();
       const elapsed = Math.min((now - last) / 1000, 0.25);
       last = now;
       const next = wanted.current;
@@ -88,6 +89,15 @@ export function Backdrop(props: Props) {
       surface.height = height;
       placed = "";
     };
+    const lead = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lead")) || 0;
+    const follow = lead > 0 && !wanted.current.wordmark;
+    let followed = 0;
+    const ride = () => {
+      const to = Math.max(scrollY - lead, 0);
+      if (!follow || to === followed) return;
+      followed = to;
+      surface.style.transform = `translate3d(0, ${to}px, 0)`;
+    };
     const redraw = () => { if (still) draw(0); };
     refresh.current = redraw;
 
@@ -97,12 +107,14 @@ export function Backdrop(props: Props) {
     });
     const watcher = new ResizeObserver(redraw);
     watcher.observe(surface);
+    if (still) addEventListener("scroll", ride, { passive: true });
     if (!still) frame = requestAnimationFrame(draw);
     return () => {
       live = false;
       refresh.current = () => {};
       cancelAnimationFrame(frame);
       watcher.disconnect();
+      removeEventListener("scroll", ride);
       thermal.dispose();
     };
   }, []);

@@ -33,12 +33,14 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* iPhones: the page runs under Safari's bars instead of stopping at them. See components/screen.tsx. */
 :root { --lead: 0px; --foot: 0px; }
 @supports (-webkit-touch-callout: none) and (height: 100svh) {
-  :root { --lead: 90px; --foot: 130px; --full: calc(100svh + var(--lead) + var(--foot)); }
-  html { overflow: hidden; }
-  body { position: relative; height: var(--full); }
-  .screen { display: block; position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: none; }
-  .behind { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .behind > .backdrop { display: block; position: sticky; top: 0; height: var(--full); }
+  :root { --lead: 66px; --foot: 104px; --full: calc(100svh + var(--lead) + var(--foot)); }
+  /* Its own bounce would fight the ease back out of the spare edges. */
+  html { height: auto; overscroll-behavior-y: none; }
+  body { height: auto; }
+  .screen { display: block; position: relative; min-height: var(--full); }
+  .behind { display: block; position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+  /* Safari cuts anything pinned off at its bars, so the canvas is not pinned: it follows the scroll itself. */
+  .behind > .backdrop { position: absolute; inset: 0 0 auto; height: calc(100lvh + var(--lead) + var(--foot)); }
 }
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
@@ -132,10 +134,6 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }
 ::view-transition-old(.page) { transform-origin: 50% 50vh; animation: page-out 0.35s ease-in both; }
 ::view-transition-new(.page) { transform-origin: 50% 50vh; animation: page-in 0.75s 0.08s var(--out) both; }
-::view-transition-old(.card) { animation: page-out 0.3s ease-in both; }
-::view-transition-new(.card) { animation: page-in 0.6s 0.1s var(--out) both; }
-::view-transition-image-pair(.morph) { border-radius: 28px; overflow: clip; }
-::view-transition-old(.morph), ::view-transition-new(.morph) { height: 100%; object-fit: cover; object-position: top; animation-duration: 0.45s; }
 @keyframes page-out { to { opacity: 0; transform: scale(1.04); } }
 @keyframes page-in { from { opacity: 0; transform: scale(0.92); } }
 @media (prefers-reduced-motion: reduce) {

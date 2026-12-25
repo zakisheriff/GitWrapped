@@ -105,7 +105,7 @@ main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4
 .about section p { color: #e4e4e8; line-height: 1.5; }
 
 @supports (-webkit-touch-callout: none) and (height: 100svh) {
-  .landing, .notice, .versus { min-height: 100%; }
+  .landing, .notice, .versus { min-height: var(--full); }
   .landing { padding-top: calc(17svh + var(--lead)); padding-bottom: calc(24px + var(--foot)); }
   .notice { padding-block: calc(24px + var(--lead)) calc(24px + var(--foot)); }
   .versus { padding-block: calc(96px + var(--lead)) calc(48px + var(--foot)); }
