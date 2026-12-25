@@ -1,6 +1,8 @@
 import { INK } from "./gl/palette";
 import { Thermal } from "./gl/thermal";
+import { num } from "./format";
 import type { ShareSpec } from "./share";
+import type { Duel } from "./versus";
 
 const WIDTH = 1080;
 const HEIGHT = 1920;
@@ -30,7 +32,7 @@ function fit(context: CanvasRenderingContext2D, text: string, width: number) {
 let studio: { canvas: HTMLCanvasElement; thermal: Thermal | null } | null = null;
 
 /** Compiling the shader is the slow part, so every card shares one canvas. */
-function background(spec: ShareSpec) {
+function background(spec: Pick<ShareSpec, "scene" | "palette">) {
   if (!studio) {
     const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH / 2, height: HEIGHT / 2 });
     studio = { canvas, thermal: Thermal.create(canvas) };
@@ -58,19 +60,70 @@ function addGrain(context: CanvasRenderingContext2D) {
   context.restore();
 }
 
-export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
+type Face = { login: string; avatar: string | null };
+
+/** Loads a profile picture. A card is still worth having without one, so this never fails. */
+async function loadPicture(src: string | null) {
+  if (!src) return null;
+  const image = Object.assign(new Image(), { crossOrigin: "anonymous", src });
+  const late = new Promise<null>((resolve) => setTimeout(resolve, 6000, null));
+  return Promise.race([image.decode().then(() => image, () => null), late]);
+}
+
+/** A round picture with a ring, or the first letter of the name if there is no picture. */
+function drawFace(context: CanvasRenderingContext2D, { login }: Face, picture: HTMLImageElement | null, x: number, y: number, radius: number, ring: string, font: string) {
+  context.save();
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.fillStyle = "#2b2b2e";
+  context.fill();
+  context.save();
+  context.clip();
+  if (picture) context.drawImage(picture, x - radius, y - radius, radius * 2, radius * 2);
+  else {
+    context.fillStyle = "#fff";
+    context.font = font;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(login[0].toUpperCase(), x, y);
+  }
+  context.restore();
+  context.lineWidth = 9;
+  context.strokeStyle = ring;
+  context.stroke();
+  context.restore();
+}
+
+/** The waves, plus a separate layer for type so the grain stays inside the letters. */
+async function startCard(spec: Pick<ShareSpec, "scene" | "palette">) {
   await document.fonts.ready;
   const family = getComputedStyle(document.body).fontFamily;
   const wide = (weight: number, size: number) => `${weight} expanded ${size}px ${family}`;
   const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   const base = canvas.getContext("2d")!;
-  // Type gets its own layer so the grain stays inside the letters.
   const lettering = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   const context = lettering.getContext("2d")!;
-
   base.fillStyle = "#1c1c1d";
   base.fillRect(0, 0, WIDTH, HEIGHT);
   base.drawImage(background(spec), 0, 0, WIDTH, HEIGHT);
+
+  const finish = (year: number) => {
+    context.fillStyle = "#fff";
+    context.textAlign = "center";
+    context.font = wide(900, 40);
+    context.fillText(`Git Wrapped ${year}`, WIDTH / 2, HEIGHT - 110);
+    addGrain(context);
+    base.drawImage(lettering, 0, 0);
+    // toBlob waits for the page to go idle, which an animated page never does.
+    // JPEG also shrinks the film grain from megabytes to kilobytes.
+    const [, data] = canvas.toDataURL("image/jpeg", 0.93).split(",");
+    return new Blob([Uint8Array.from(atob(data), (char) => char.charCodeAt(0))], { type: "image/jpeg" });
+  };
+  return { base, context, family, wide, finish };
+}
+
+export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
+  const [{ base, context, family, wide, finish }, picture] = await Promise.all([startCard(spec), loadPicture(spec.face?.avatar ?? null)]);
 
   // Keep the type legible wherever the waves happen to be.
   const rows = spec.rows ?? [];
@@ -127,18 +180,85 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
     y += 38;
   }
 
-  context.fillStyle = "#fff";
+  if (spec.face) drawFace(base, spec.face, picture, WIDTH / 2, blockTop - 190, 105, ink, wide(900, 90));
+  return finish(year);
+}
+
+/** The Head to Head result: both faces, the score, and every round. */
+export async function duelImage({ year, players, winner, headline, rows }: Duel): Promise<Blob> {
+  const [{ base, context, family, wide, finish }, ...pictures] = await Promise.all([
+    startCard({ scene: "ripple", palette: "lime" }), loadPicture(players[0].avatar), loadPicture(players[1].avatar),
+  ]);
+  const ink = INK.lime;
+  const quiet = "#c3c3c8";
+  const middle = WIDTH / 2;
+  const inner = WIDTH - MARGIN * 2;
+
+  const shade = base.createLinearGradient(0, 60, 0, 1790);
+  shade.addColorStop(0, "#1c1c1d00");
+  shade.addColorStop(0.22, "#1c1c1dee");
+  shade.addColorStop(0.92, "#1c1c1dee");
+  shade.addColorStop(1, "#1c1c1d00");
+  base.fillStyle = shade;
+  base.fillRect(0, 60, WIDTH, 1730);
+
   context.textAlign = "center";
-  context.font = wide(900, 40);
-  context.fillText(`Git Wrapped ${year}`, WIDTH / 2, HEIGHT - 110);
+  players.forEach((player, side) => {
+    const x = side ? WIDTH - 290 : 290;
+    const won = winner === side;
+    drawFace(base, player, pictures[side], x, 330, 135, won ? ink : "#ffffff66", wide(900, 110));
+    context.fillStyle = "#fff";
+    context.font = wide(800, 34);
+    context.fillText(fit(context, `@${player.login}`, 430), x, 530);
+    if (!won) return;
+    context.fillStyle = ink;
+    context.beginPath();
+    context.roundRect(x - 95, 168, 190, 58, 29);
+    context.fill();
+    context.fillStyle = "#1c1c1d";
+    context.font = wide(900, 32);
+    context.fillText("Winner", x, 208);
+  });
+  context.fillStyle = "#fff";
+  context.font = wide(900, 48);
+  context.fillText("vs", middle, 346);
 
-  addGrain(context);
-  base.drawImage(lettering, 0, 0);
+  let size = 84;
+  do context.font = wide(900, size);
+  while (context.measureText(headline).width > inner && (size -= 2) > 30);
+  context.fillStyle = ink;
+  context.fillText(headline, middle, 665);
 
-  // toBlob waits for the page to go idle, which an animated page never does.
-  // JPEG also shrinks the film grain from megabytes to kilobytes.
-  const [, data] = canvas.toDataURL("image/jpeg", 0.93).split(",");
-  return new Blob([Uint8Array.from(atob(data), (char) => char.charCodeAt(0))], { type: "image/jpeg" });
+  context.font = wide(900, 210);
+  players.forEach(({ score }, side) => {
+    context.textAlign = side ? "left" : "right";
+    context.fillStyle = winner === side ? ink : quiet;
+    context.fillText(String(score), middle + (side ? 80 : -80), 875);
+  });
+  context.fillStyle = quiet;
+  context.fillRect(middle - 40, 792, 80, 16);
+  context.textAlign = "center";
+  context.fillStyle = "#fff";
+  context.font = `600 38px ${family}`;
+  context.fillText("rounds won", middle, 950);
+
+  rows.forEach(([label, one, two], index) => {
+    const y = 1010 + index * 78;
+    context.fillStyle = "#ffffff2e";
+    context.fillRect(MARGIN, y, inner, 2);
+    context.textAlign = "center";
+    context.fillStyle = "#fff";
+    context.font = `500 34px ${family}`;
+    context.fillText(label, middle, y + 52);
+    [one, two].forEach((value, side) => {
+      const won = value > (side ? one : two);
+      context.textAlign = side ? "right" : "left";
+      context.fillStyle = won ? ink : quiet;
+      context.font = wide(won ? 900 : 700, 42);
+      context.fillText(num(value), side ? WIDTH - MARGIN : MARGIN, y + 54);
+    });
+  });
+  return finish(year);
 }
 
 /** Opens the share sheet where there is one, and downloads the card where there is not. */

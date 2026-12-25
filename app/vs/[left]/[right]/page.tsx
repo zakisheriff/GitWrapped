@@ -1,11 +1,14 @@
 import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+import { Avatar } from "@/components/avatar";
 import { Backdrop } from "@/components/backdrop";
 import { Notice } from "@/components/notice";
+import { ShareDuel } from "@/components/share-duel";
 import { num } from "@/lib/format";
 import { GitHubError } from "@/lib/github";
 import { pageMetadata, SITE } from "@/lib/site";
+import { buildDuel } from "@/lib/versus";
 import { isLogin, loadWrapped } from "@/lib/wrapped";
 
 type Props = { params: Promise<{ left: string; right: string }> };
@@ -27,41 +30,45 @@ export default async function VersusPage({ params }: Props) {
   });
   if (typeof result === "string") return <Notice kind={result} />;
 
-  const [a, b] = result;
-  const rows: Array<[string, number, number]> = [
-    ["Contributions", a.total, b.total],
-    ["Commits", a.commits, b.commits],
-    ["Longest streak", a.streak.length, b.streak.length],
-    ["Active days", a.activeDays, b.activeDays],
-    ["Best day", a.peakDay.count, b.peakDay.count],
-    ["Pull requests", a.pullRequests, b.pullRequests],
-    ["Reviews", a.reviews, b.reviews],
-    ["Stars", a.stars, b.stars],
-    ["Languages", a.languages.length, b.languages.length],
-  ];
-  const score = rows.reduce((sum, [, one, two]) => sum + Math.sign(one - two), 0);
+  const duel = buildDuel(...result);
+  const { players: [a, b], rows, winner, headline } = duel;
 
   return (
     <main className="versus">
       <Backdrop scene="ripple" palette="lime" />
       <GlassCard padding="0px" className="table-card">
-        <h1 className="title">{score === 0 ? "It’s a draw. Merge already" : `@${score > 0 ? a.login : b.login} takes ${a.year}`}</h1>
+        <div className="ring" style={{ "--long": Math.max(a.login.length, b.login.length) + 1 } as CSSProperties}>
+          {duel.players.map(({ login, avatar }, side) => (
+            <a key={side} href={`/${login}`} className="corner">
+              <Avatar login={login} src={avatar} won={winner === side} />
+              {winner === side && <b>Winner</b>}
+              <span>@{login}</span>
+            </a>
+          ))}
+          <i>vs</i>
+        </div>
+        <h1 className="title">{headline}</h1>
+        <p className="score" role="img" aria-label={`Rounds won: @${a.login} ${a.score}, @${b.login} ${b.score}`}>
+          <span data-won={winner === 0}>{a.score}</span><i>–</i><span data-won={winner === 1}>{b.score}</span>
+        </p>
+        <p className="lead">rounds won</p>
         {/* The rows are laid out as grids, so the table parts are named for screen readers. */}
-        <table role="table" style={{ "--long": Math.max(a.login.length, b.login.length) + 1 } as CSSProperties}>
-          <thead role="rowgroup"><tr role="row"><th role="columnheader">@{a.login}</th><td role="cell">vs</td><th role="columnheader">@{b.login}</th></tr></thead>
+        <table role="table">
+          <thead role="rowgroup" className="sr-only"><tr role="row"><th role="columnheader">@{a.login}</th><td role="cell">vs</td><th role="columnheader">@{b.login}</th></tr></thead>
           <tbody role="rowgroup">
             {rows.map(([label, one, two]) => (
               <tr key={label} role="row" style={{ "--share": one + two ? one / (one + two) : 0.5 } as CSSProperties}>
-                <td role="cell" data-won={one >= two}>{num(one)}</td>
+                <td role="cell" data-won={one > two}>{num(one)}</td>
                 <th role="rowheader">{label}</th>
-                <td role="cell" data-won={two >= one}>{num(two)}</td>
+                <td role="cell" data-won={two > one}>{num(two)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </GlassCard>
+      <ShareDuel duel={duel} />
       <div className="row">
-        <GlassButton href={`/${a.login}`} variant="filled" tint="#fff" className="light">Back to @{a.login}</GlassButton>
+        <GlassButton href={`/${a.login}`}>See @{a.login}’s year</GlassButton>
         <GlassButton href={`/${b.login}`}>See @{b.login}’s year</GlassButton>
       </div>
     </main>
