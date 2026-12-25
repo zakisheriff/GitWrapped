@@ -1,12 +1,6 @@
 # <div align="center">Git Wrapped by The Atom</div>
 
 <div align="center">
-<strong>Your Year on GitHub, Played Back as a Story</strong>
-</div>
-
-<br />
-
-<div align="center">
 <img src="docs/cover.jpg" alt="2026 Wrapped, with the GitHub mark, over flowing heat colours" width="100%" />
 </div>
 
@@ -143,7 +137,7 @@ GitWrapped/
 │   ├── stats.ts                  # Raw data to story numbers
 │   ├── status.ts                 # Commit status
 │   ├── share-image.ts            # Share cards
-│   ├── sound.ts                  # Generated soundtrack
+│   ├── sound.ts                  # Plays the songs
 │   └── gl/                       # Shaders and lettering
 └── tests/                        # Vitest
 ```
@@ -202,7 +196,7 @@ No token yet? **http://localhost:3000/demo** still plays, using made-up data.
 ✅ **Head to Head** — Put up to six developers side by side  
 ✅ **Share Cards** — Images sized for stories  
 ✅ **Time Machine** — Compare this year with earlier ones  
-✅ **Generated Soundtrack** — Off until you turn it on  
+✅ **Four Original Songs** — Off until you turn it on  
 ✅ **Swipe, Tap or Keys** — Works on phones and desktops  
 ✅ **Reduced Motion** — Holds the waves still if you ask your system to  
 
@@ -213,7 +207,7 @@ No token yet? **http://localhost:3000/demo** still plays, using made-up data.
 - **Next.js** + **React** — App Router and server rendering
 - **TypeScript** — Typed end to end
 - **WebGL** — Backgrounds and chrome shapes
-- **Web Audio** — Soundtrack
+- **NumPy** — Composes the songs in `scripts/make-music.py`
 - **Canvas** — Share cards
 - **GitHub GraphQL API** — Contribution data
 - **Liquid Glass** — Interface controls
