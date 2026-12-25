@@ -2,6 +2,7 @@ import { GlassButton } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { SlideProps } from "../deck";
+import { Spectrum } from "../spectrum";
 import { cleanHandle, HandleInput } from "../handle-input";
 
 export function Versus({ wrapped }: SlideProps) {
@@ -18,7 +19,7 @@ export function Versus({ wrapped }: SlideProps) {
       <p className="note">Put your {wrapped.year} next to theirs.</p>
       <form className="ask" onSubmit={compare}>
         <HandleInput value={rival} onChange={setRival} placeholder="Their GitHub handle" label="Your friend’s GitHub handle" />
-        <GlassButton type="submit" variant="filled" tint="#fff" className="light">Compare</GlassButton>
+        <Spectrum><GlassButton type="submit" variant="clear">Compare</GlassButton></Spectrum>
       </form>
     </div>
   );
