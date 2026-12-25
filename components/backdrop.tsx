@@ -3,79 +3,101 @@
 import { useEffect, useRef } from "react";
 import type { Palette } from "@/lib/gl/palette";
 import { Thermal, type Scene } from "@/lib/gl/thermal";
-import { drawWordmark } from "@/lib/gl/wordmark";
+import { drawWordmark, type Lockup } from "@/lib/gl/wordmark";
 import { reducedMotion } from "./slide";
 
 type Props = {
   scene: Scene;
   palette: Palette;
-  /** Cuts the wordmark for this year out of the waves, wherever [data-wordmark] sits. */
-  wordmark?: number;
+  /** Melts the wordmark into the waves, wherever [data-wordmark] sits. */
+  wordmark?: { year: number; lockup: Lockup };
 };
 
 /** The story's background, for pages that are not a story. */
-export function Backdrop({ scene, palette, wordmark }: Props) {
+export function Backdrop(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const wanted = useRef(props);
+  const refresh = useRef(() => {});
+  useEffect(() => {
+    wanted.current = props;
+    refresh.current();
+  });
+
   useEffect(() => {
     const surface = canvas.current!;
     const thermal = Thermal.create(surface);
     if (!thermal) return;
     const still = reducedMotion();
-    let frame = 0;
-    const started = performance.now();
-    const slot = wordmark ? document.querySelector<HTMLElement>("[data-wordmark]") : null;
+    const slot = document.querySelector<HTMLElement>("[data-wordmark]");
     const lettering = document.createElement("canvas");
+    const family = getComputedStyle(document.body).fontFamily;
+    let shown = wanted.current;
+    let level = still ? 1 : 0;
     let placed = "";
     let ready = false;
     let live = true;
-    const family = getComputedStyle(document.body).fontFamily;
-    Promise.all([document.fonts.load(`900 condensed 20px ${family}`), document.fonts.load(`500 condensed 20px ${family}`)])
-      .finally(() => {
-        ready = live;
-        if (live && still) draw(0);
-      });
+    let frame = 0;
+    let last = performance.now();
 
     const place = () => {
-      if (!slot || !ready) return;
-      const frame = surface.getBoundingClientRect();
+      if (!slot || !shown.wordmark || !ready) return;
+      const page = surface.getBoundingClientRect();
       const box = slot.getBoundingClientRect();
-      const scale = surface.width / frame.width;
+      const scale = surface.width / page.width;
       const at = {
-        x: (box.left - frame.left) * scale, y: (box.top - frame.top) * scale,
+        x: (box.left - page.left) * scale, y: (box.top - page.top) * scale,
         width: box.width * scale, height: box.height * scale,
       };
-      const key = Object.values(at).map(Math.round).join();
+      const { year, lockup } = shown.wordmark;
+      const key = [lockup, ...Object.values(at).map(Math.round)].join();
       if (key === placed) return;
       placed = key;
       lettering.width = surface.width;
       lettering.height = surface.height;
-      drawWordmark(lettering, at, wordmark!, family);
-      thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5);
+      drawWordmark(lettering, at, lockup, year, family);
+      thermal.setMark(lettering, (at.y + at.height / 2) / surface.height - 0.5, lockup, shown.palette);
       slot.dataset.drawn = "true";
     };
     const draw = (now: number) => {
+      const elapsed = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      const next = wanted.current;
+      const same = next.scene === shown.scene && next.palette === shown.palette;
+      // A change of theme cools the old waves down before the new ones warm up.
+      if (still) level = 1;
+      else level += ((same ? 1 : 0) - level) * (1 - Math.exp(-elapsed * (same ? 3 : 9)));
+      if (!same && (still || level < 0.04)) {
+        shown = next;
+        placed = "";
+      }
       place();
-      const level = still ? 1 : 1 - Math.exp(-(now - started) / 700);
-      thermal.draw(still ? 24 : (now / 1000) % 3600, { scene, palette, level });
+      thermal.draw(still ? 24 : (now / 1000) % 3600, { scene: shown.scene, palette: shown.palette, level });
       if (!still) frame = requestAnimationFrame(draw);
     };
     const resize = () => {
-      const scale = wordmark ? Math.min(devicePixelRatio, 2) : 1;
+      const scale = shown.wordmark ? Math.min(devicePixelRatio, 2) : 1;
       surface.width = Math.round(innerWidth * scale);
       surface.height = Math.round(innerHeight * scale);
       placed = "";
       if (still) draw(0);
     };
+    refresh.current = () => { if (still) draw(0); };
+
+    Promise.all(["900", "500"].map((weight) => document.fonts.load(`${weight} condensed 20px ${family}`))).finally(() => {
+      ready = live;
+      if (live && still) draw(0);
+    });
     resize();
     addEventListener("resize", resize);
-    frame = requestAnimationFrame(draw);
+    if (!still) frame = requestAnimationFrame(draw);
     return () => {
       live = false;
+      refresh.current = () => {};
       if (slot) delete slot.dataset.drawn;
       cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
       thermal.dispose();
     };
-  }, [scene, palette, wordmark]);
+  }, []);
   return <canvas ref={canvas} className="backdrop" aria-hidden="true" />;
 }
