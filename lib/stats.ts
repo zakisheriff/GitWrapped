@@ -64,6 +64,8 @@ export function buildWrapped(raw: RawYear, today: string): Wrapped {
     pullRequests: raw.pullRequests,
     issues: raw.issues,
     reviews: raw.reviews,
+    created: raw.created,
+    hidden: raw.hidden,
     repos,
     repoCount: raw.repoCount,
     stars: repos

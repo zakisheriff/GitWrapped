@@ -21,6 +21,8 @@ export const USER_QUERY = `query($login: String!, $from: DateTime!, $to: DateTim
       totalPullRequestContributions
       totalIssueContributions
       totalPullRequestReviewContributions
+      totalRepositoryContributions
+      restrictedContributionsCount
       totalRepositoriesWithContributedCommits
       contributionCalendar { weeks { contributionDays { date contributionCount } } }
       commitContributionsByRepository(maxRepositories: 100) {
@@ -91,5 +93,10 @@ async function loadYear(login: string, year: number): Promise<RawYear> {
   return parseUser(user, year, parseYears(totals));
 }
 
-/** An hour is fresh enough for a year in review, and kind to the rate limit. */
-export const fetchYear = unstable_cache(loadYear, ["github-year-2"], { revalidate: 3600 });
+/**
+ * The minute is part of the key. A copy that has merely expired is still shown once more while a new one
+ * loads, so the same search could give an old total and then a new one. A new key always waits for GitHub.
+ */
+const yearAt = unstable_cache((login: string, year: number, _minute: number) => loadYear(login, year), ["github-year-3"], { revalidate: 60 });
+
+export const fetchYear = (login: string, year: number) => yearAt(login, year, Math.floor(Date.now() / 60_000));

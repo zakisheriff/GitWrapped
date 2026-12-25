@@ -10,8 +10,8 @@ export function Tally({ wrapped }: SlideProps) {
   const phase = usePhase(200, 900, 2500, 5000);
   // Only draws the slide again when the words change, so the number has the phone to itself.
   const words = useCount(wrapped.total, phase >= 3, 2400, cheer);
-  // Private work counts towards the total, but GitHub only says how much there was.
-  const hidden = wrapped.total - wrapped.commits - wrapped.pullRequests - wrapped.reviews - wrapped.issues;
+  const parts = [plural(wrapped.commits, "commit"), plural(wrapped.pullRequests, "pull request"), plural(wrapped.reviews, "review"), plural(wrapped.issues, "issue")];
+  if (wrapped.created) parts.push(plural(wrapped.created, "new repo"));
   return (
     <div className="stack center">
       <Beat show={phase >= 1 && phase < 3}>
@@ -24,8 +24,8 @@ export function Tally({ wrapped }: SlideProps) {
         <p className="title">contributions</p>
         <Beat show={phase >= 4}>
           <p className="note">
-            {plural(wrapped.commits, "commit")}, {plural(wrapped.pullRequests, "pull request")}, {plural(wrapped.reviews, "review")} and {plural(wrapped.issues, "issue")}.
-            {hidden > wrapped.total * 0.05 && ` The other ${num(hidden)} happened in private.`}
+            {parts.slice(0, -1).join(", ")} and {parts.at(-1)}.
+            {wrapped.hidden > 0 && ` Another ${num(wrapped.hidden)} happened in private.`}
           </p>
         </Beat>
       </Beat>

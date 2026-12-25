@@ -12,7 +12,7 @@ const response: UserResponse = {
     contributionsCollection: {
       contributionYears: [2026],
       totalCommitContributions: 8, totalPullRequestContributions: 0, totalIssueContributions: 0,
-      totalPullRequestReviewContributions: 0, totalRepositoriesWithContributedCommits: 2,
+      totalPullRequestReviewContributions: 0, totalRepositoryContributions: 1, restrictedContributionsCount: 3, totalRepositoriesWithContributedCommits: 2,
       contributionCalendar: { weeks: [{ contributionDays: [{ date: "2026-02-03", contributionCount: 8 }] }] },
       commitContributionsByRepository: [entry("public", false), entry("secret", true)],
     },
@@ -24,6 +24,10 @@ it("never lets a private repo through", () => {
   expect(raw.repos.map(({ name }) => name)).toEqual(["public"]);
   expect(raw.repoCount).toBe(1);
   expect(JSON.stringify(raw)).not.toContain("secret");
+});
+
+it("keeps new repos and private work apart", () => {
+  expect(parseUser(response, 2026, [])).toMatchObject({ commits: 8, created: 1, hidden: 3 });
 });
 
 it("reads aliased year totals", () => {

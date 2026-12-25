@@ -12,6 +12,8 @@ export type UserResponse = {
       totalPullRequestContributions: number;
       totalIssueContributions: number;
       totalPullRequestReviewContributions: number;
+      totalRepositoryContributions: number;
+      restrictedContributionsCount: number;
       totalRepositoriesWithContributedCommits: number;
       contributionCalendar: {
         weeks: Array<{ contributionDays: Array<{ date: string; contributionCount: number }> }>;
@@ -64,6 +66,8 @@ export function parseUser({ user }: UserResponse, year: number, years: YearTotal
     pullRequests: source.totalPullRequestContributions,
     issues: source.totalIssueContributions,
     reviews: source.totalPullRequestReviewContributions,
+    created: source.totalRepositoryContributions,
+    hidden: source.restrictedContributionsCount,
     repos: visible.map(({ contributions, repository }) => ({
       owner: repository.owner.login,
       name: repository.name,

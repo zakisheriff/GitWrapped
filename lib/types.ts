@@ -25,6 +25,10 @@ export type RawYear = {
   pullRequests: number;
   issues: number;
   reviews: number;
+  /** Repos they made this year. Each one counts as a contribution. */
+  created: number;
+  /** Private contributions. GitHub says how many there were, and nothing else. */
+  hidden: number;
   repos: Repo[];
   repoCount: number;
   years: YearTotal[];
@@ -50,6 +54,10 @@ export type Wrapped = {
   pullRequests: number;
   issues: number;
   reviews: number;
+  /** Repos they made this year. Each one counts as a contribution. */
+  created: number;
+  /** Private contributions. GitHub says how many there were, and nothing else. */
+  hidden: number;
   repos: Repo[];
   repoCount: number;
   /** Stars on the reader's own repos that they pushed to this year. */

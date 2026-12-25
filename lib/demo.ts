@@ -65,6 +65,8 @@ export function demoYear(year: number, today = `${year}-12-31`): RawYear {
     pullRequests,
     issues,
     reviews,
+    created: 0,
+    hidden: 0,
     repos,
     repoCount: repos.length,
     years: [
