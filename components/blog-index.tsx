@@ -33,7 +33,7 @@ export function BlogIndex() {
 
       <nav className="blog-nav" aria-label="Blog navigation">
         <GlassButton href="/" variant="clear" size="sm">
-          ← Git Wrapped
+          Git Wrapped
         </GlassButton>
         <div className="row">
           <GlassButton href="/demo" variant="clear" size="sm">
@@ -43,12 +43,7 @@ export function BlogIndex() {
       </nav>
 
       <header className="blog-header">
-        <span className="blog-pill">Field Notes · {BLOG_POSTS.length} Stories</span>
         <h1 className="big">Stories Behind the Replay</h1>
-        <p className="note">
-          Essays on turning GitHub contribution graphs into chapters, WebGL
-          shaders, Liquid Glass controls, and privacy-first developer tools.
-        </p>
 
         <div className="blog-filters" role="group" aria-label="Filter by topic">
           {BLOG_CATEGORIES.map((item) => (
@@ -82,7 +77,6 @@ export function BlogIndex() {
               >
                 <div style={{ display: "grid", gap: "0.75rem" }}>
                   <div className="blog-card-meta" style={{ color: ink }}>
-                    <span className="blog-pill">{post.category}</span>
                     <span>{post.readTime}</span>
                   </div>
                   <h2 className="blog-card-title">{post.title}</h2>
@@ -91,7 +85,7 @@ export function BlogIndex() {
 
                 <div className="blog-card-foot" style={{ color: ink }}>
                   <span>{post.publishedAt}</span>
-                  <span>Read →</span>
+                  <span>Read</span>
                 </div>
               </GlassCard>
             </Link>

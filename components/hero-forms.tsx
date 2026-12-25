@@ -41,7 +41,6 @@ export function HeroForms() {
         <GlassButton variant="clear" aria-label={versus ? "Just my year" : "Head to Head"} onClick={() => setVersus(!versus)}>
           <Swap second={versus}>{["Head to Head", "Just my year"]}</Swap>
         </GlassButton>
-        <GlassButton href="/blog" variant="clear">Blog</GlassButton>
       </div>
     </>
   );

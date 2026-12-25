@@ -43,7 +43,7 @@ export default async function BlogPostPage({ params }: Props) {
 
       <nav className="blog-nav" aria-label="Article navigation">
         <GlassButton href="/blog" variant="clear" size="sm">
-          ← All Posts
+          All Posts
         </GlassButton>
         <div className="row">
           <GlassButton href="/" variant="clear" size="sm">
@@ -64,7 +64,6 @@ export default async function BlogPostPage({ params }: Props) {
         >
           <header className="blog-article-hero">
             <div className="blog-article-meta" style={{ color: ink }}>
-              <span className="blog-pill">{post.category}</span>
               <span>{post.publishedAt}</span>
               <span>·</span>
               <span>{post.readTime}</span>
@@ -101,7 +100,7 @@ export default async function BlogPostPage({ params }: Props) {
               radius="22px"
             >
               <span className="blog-pager-label" style={{ color: INK[prev.palette] }}>
-                ← Previous
+                Previous
               </span>
               <span className="blog-pager-title">{prev.title}</span>
             </GlassCard>
@@ -122,7 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
               radius="22px"
             >
               <span className="blog-pager-label" style={{ color: INK[next.palette] }}>
-                Next →
+                Next
               </span>
               <span className="blog-pager-title">{next.title}</span>
             </GlassCard>
