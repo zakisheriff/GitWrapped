@@ -1,0 +1,15 @@
+import type { SlideProps } from "../deck";
+import { Beat, usePhase } from "../slide";
+
+export function Intro({ wrapped }: SlideProps) {
+  const phase = usePhase(200, 1700, 2500);
+  return (
+    <div className="stack center">
+      <Beat show={phase === 1} className="pop"><p className="year-mark">{wrapped.year}</p></Beat>
+      <Beat show={phase >= 2}>
+        <h1 className="title">Deep breath, {wrapped.name}</h1>
+        <Beat show={phase >= 3}><p className="note">We read your whole commit history.</p></Beat>
+      </Beat>
+    </div>
+  );
+}
