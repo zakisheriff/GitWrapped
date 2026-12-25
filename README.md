@@ -1,4 +1,4 @@
-# <div align="center">Git Wrapped</div>
+# <div align="center">Git Wrapped by The Atom</div>
 
 <div align="center">
 <strong>Your Year on GitHub, Played Back as a Story</strong>
@@ -15,9 +15,14 @@
 
 <br />
 
-<a href="#-quick-start">
-<img src="https://img.shields.io/badge/Run%20It%20Locally-Quick%20Start-9d97f7?style=for-the-badge&logo=github&logoColor=white" height="50" />
+<a href="https://gitwrapped.theatom.lk">
+<img src="https://img.shields.io/badge/View%20Live%20Site-Click%20Here-9d97f7?style=for-the-badge&logo=safari&logoColor=white" height="50" />
 </a>
+
+<br />
+<br />
+
+**[Visit Live Site: https://gitwrapped.theatom.lk](https://gitwrapped.theatom.lk)**
 
 </div>
 
@@ -109,6 +114,11 @@ GitWrapped/
 │   ├── page.tsx                  # Landing page
 │   ├── [login]/                  # One person's story
 │   ├── vs/[left]/[right]/        # Head to Head
+│   ├── about/                    # Questions and answers
+│   ├── blog/                     # Blog
+│   ├── llms.txt/                 # Guide for AI assistants
+│   ├── sitemap.ts, robots.ts     # Search engines
+│   ├── manifest.ts               # Install details
 │   ├── globals.css               # Type, colour and grain
 │   ├── pages.css                 # Landing and notices
 │   └── story.css                 # Story chapters
@@ -120,6 +130,8 @@ GitWrapped/
 │   ├── deck.tsx                  # Chapter order
 │   └── slides/                   # One file per chapter
 ├── lib/
+│   ├── site.ts                   # Site name, domain and page metadata
+│   ├── answers.ts                # Text for /about, FAQ data and llms.txt
 │   ├── github.ts                 # GitHub GraphQL requests
 │   ├── token.ts                  # Finds the GitHub token
 │   ├── stats.ts                  # Raw data to story numbers
@@ -207,8 +219,11 @@ No token yet? **http://localhost:3000/demo** works without one.
 
 - `GET /` — Landing page
 - `GET /demo` — A story with made-up data
+- `GET /about` — Questions and answers
+- `GET /blog` — Posts about how it works
 - `GET /:username` — Someone's year
 - `GET /vs/:a/:b` — Two people compared
+- `GET /sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/llms.txt` — For search engines and AI assistants
 
 ---
 
@@ -216,6 +231,15 @@ No token yet? **http://localhost:3000/demo** works without one.
 
 Everything comes from GitHub's GraphQL API and is cached for an hour.  
 Languages are ranked by commits to repos where that language is the main one.
+
+---
+
+## 🔎 Search and AI Assistants
+
+- **Social Cards** — Every page has a title, description, canonical link and preview image
+- **Structured Data** — Website, app, organization and FAQ
+- **AI Assistants** — Plain answers in `/llms.txt`, and AI crawlers are welcome in `robots.txt`
+- **People's Pages** — Kept out of search results with `noindex`, but still shareable
 
 ---
 
@@ -233,7 +257,8 @@ npm run build
 
 1. Import the repository into Vercel or any Node.js host
 2. Set `GITHUB_TOKEN` to a token with no scopes
-3. Deploy
+3. Point `gitwrapped.theatom.lk` at the project
+4. Deploy
 
 The GitHub CLI shortcut only works in development, so a deployed site always needs `GITHUB_TOKEN`.
 
