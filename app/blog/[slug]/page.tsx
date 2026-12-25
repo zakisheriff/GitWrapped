@@ -2,7 +2,7 @@ import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ViewTransition, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Backdrop } from "@/components/backdrop";
 import { JsonLd } from "@/components/json-ld";
 import { BLOG_POSTS, getAdjacentPosts, getBlogPost } from "@/lib/blog";
@@ -55,7 +55,6 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
       </nav>
 
-      <ViewTransition name={`post-${slug}`} share="morph" default="none">
       <article className="blog-article-wrap">
         <GlassCard
           className="blog-article-card"
@@ -65,8 +64,6 @@ export default async function BlogPostPage({ params }: Props) {
           <header className="blog-article-hero">
             <div className="blog-article-meta" style={{ color: ink }}>
               <span>{post.publishedAt}</span>
-              <span>·</span>
-              <span>{post.readTime}</span>
             </div>
             <h1 className="title">{post.title}</h1>
             <p className="blog-article-subtitle">{post.subtitle}</p>
@@ -85,7 +82,6 @@ export default async function BlogPostPage({ params }: Props) {
           ))}
         </GlassCard>
       </article>
-      </ViewTransition>
 
       <nav className="blog-pager" aria-label="More posts">
         {prev ? (

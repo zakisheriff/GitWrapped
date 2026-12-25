@@ -1,35 +1,17 @@
-"use client";
-
 import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import Link from "next/link";
-import { startTransition, useState, ViewTransition, type CSSProperties } from "react";
-import { BLOG_CATEGORIES, BLOG_POSTS, type BlogCategory } from "@/lib/blog";
+import type { CSSProperties } from "react";
+import { BLOG_POSTS } from "@/lib/blog";
 import { INK } from "@/lib/gl/palette";
 import { Backdrop } from "./backdrop";
 
 export function BlogIndex() {
-  const [category, setCategory] = useState<"All" | BlogCategory>("All");
-
-  const posts =
-    category === "All"
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((post) => post.category === category);
-
-  const activePalette =
-    category === "Design"
-      ? "coral"
-      : category === "Engineering"
-        ? "lime"
-        : category === "Culture"
-          ? "coral"
-          : "violet";
-
   return (
     <main
       className="blog-page"
-      style={{ "--ink": INK[activePalette] } as CSSProperties}
+      style={{ "--ink": INK.violet } as CSSProperties}
     >
-      <Backdrop scene="ripple" palette={activePalette} />
+      <Backdrop scene="ripple" palette="violet" />
 
       <nav className="blog-nav" aria-label="Blog navigation">
         <GlassButton href="/" variant="clear" size="sm">
@@ -43,29 +25,15 @@ export function BlogIndex() {
       </nav>
 
       <header className="blog-header">
-        <h1 className="big">Stories Behind the Replay</h1>
-
-        <div className="blog-filters" role="group" aria-label="Filter by topic">
-          {BLOG_CATEGORIES.map((item) => (
-            <GlassButton
-              key={item}
-              size="sm"
-              variant={category === item ? "tinted-filled" : "clear"}
-              tint={INK[activePalette]}
-              onClick={() => startTransition(() => setCategory(item))}
-            >
-              {item}
-            </GlassButton>
-          ))}
-        </div>
+        <h1 className="big">Blogs</h1>
       </header>
 
       <section className="blog-grid" aria-label="Blog posts">
-        {posts.map((post) => {
+        {BLOG_POSTS.map((post) => {
           const ink = INK[post.palette];
           return (
-            <ViewTransition key={post.slug} name={`post-${post.slug}`} share="morph" update="morph" enter="card" exit="card" default="none">
             <Link
+              key={post.slug}
               href={`/blog/${post.slug}`}
               className="blog-card-link"
               style={{ "--ink": ink } as CSSProperties}
@@ -76,9 +44,6 @@ export function BlogIndex() {
                 radius="28px"
               >
                 <div style={{ display: "grid", gap: "0.75rem" }}>
-                  <div className="blog-card-meta" style={{ color: ink }}>
-                    <span>{post.readTime}</span>
-                  </div>
                   <h2 className="blog-card-title">{post.title}</h2>
                   <p className="blog-card-sub">{post.subtitle}</p>
                 </div>
@@ -89,7 +54,6 @@ export function BlogIndex() {
                 </div>
               </GlassCard>
             </Link>
-            </ViewTransition>
           );
         })}
       </section>

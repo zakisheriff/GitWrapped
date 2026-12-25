@@ -36,13 +36,6 @@
   color: #d6d6dc;
 }
 
-.blog-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-}
-
 .blog-grid {
   width: min(100%, 64rem);
   display: grid;
@@ -69,15 +62,6 @@
 
 .blog-card-link:hover .blog-card {
   transform: translateY(-3px);
-}
-
-.blog-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 700;
 }
 
 .blog-card-title {
@@ -159,9 +143,8 @@
 
 .blog-callout {
   padding: 1rem 1.2rem;
-  border-left: 3px solid var(--ink);
   background: #ffffff0a;
-  border-radius: 0 16px 16px 0;
+  border-radius: 16px;
   font-stretch: 125%;
   font-weight: 700;
   font-size: 1.05rem;
@@ -209,5 +192,8 @@
 }
 
 @supports (-webkit-touch-callout: none) and (height: 100svh) {
-  .blog-page { min-height: 100%; padding-block: calc(40px + var(--lead)) calc(80px + var(--foot)); }
+  .blog-page { min-height: var(--full); padding-block: calc(40px + var(--lead)) calc(80px + var(--foot)); }
 }
+
+/* White, because violet words get lost on the violet waves behind them. */
+.blog-page h1.big { --ink: #fff; color: #fff; }

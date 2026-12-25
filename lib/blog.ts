@@ -15,19 +15,10 @@ export type BlogPost = {
   subtitle: string;
   category: BlogCategory;
   publishedAt: string;
-  readTime: string;
   palette: Palette;
   scene: Scene;
   sections: BlogSection[];
 };
-
-export const BLOG_CATEGORIES: Array<"All" | BlogCategory> = [
-  "All",
-  "Story",
-  "Design",
-  "Engineering",
-  "Culture",
-];
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -36,7 +27,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Green squares prove you were busy. They never tell you what kind of year it actually was.",
     category: "Story",
     publishedAt: "2026-12-01",
-    readTime: "4 min read",
     palette: "violet",
     scene: "ripple",
     sections: [
@@ -69,7 +59,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How the story deck orders your year from the very first commit to the final Head to Head.",
     category: "Story",
     publishedAt: "2026-12-02",
-    readTime: "5 min read",
     palette: "coral",
     scene: "arcs",
     sections: [
@@ -101,7 +90,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Behind the five relationship verdicts that summarize how you actually spent your year.",
     category: "Story",
     publishedAt: "2026-12-03",
-    readTime: "4 min read",
     palette: "violet",
     scene: "glow",
     sections: [
@@ -133,7 +121,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How the landing form morphs into a two-player duel and puts two handles side by side.",
     category: "Story",
     publishedAt: "2026-12-04",
-    readTime: "4 min read",
     palette: "lime",
     scene: "ripple",
     sections: [
@@ -165,7 +152,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Pausing the story to ask a question makes the actual number land twice as hard.",
     category: "Story",
     publishedAt: "2026-12-05",
-    readTime: "3 min read",
     palette: "violet",
     scene: "ripple",
     sections: [
@@ -190,7 +176,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Trading flat SaaS cards for film grain, variable-width typography, and refracting glass.",
     category: "Design",
     publishedAt: "2026-12-06",
-    readTime: "5 min read",
     palette: "coral",
     scene: "banner",
     sections: [
@@ -221,7 +206,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How a single Thermal shader powers every wave, portal, arc, and tunnel across the app.",
     category: "Design",
     publishedAt: "2026-12-07",
-    readTime: "5 min read",
     palette: "lime",
     scene: "portal",
     sections: [
@@ -251,7 +235,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How the landing title disappears into the shader canvas while staying accessible to screen readers.",
     category: "Design",
     publishedAt: "2026-12-08",
-    readTime: "4 min read",
     palette: "violet",
     scene: "ripple",
     sections: [
@@ -277,7 +260,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why your most-committed repositories deserve to be unwrapped like trading cards.",
     category: "Design",
     publishedAt: "2026-12-09",
-    readTime: "4 min read",
     palette: "coral",
     scene: "glow",
     sections: [
@@ -302,7 +284,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why Git Wrapped generates its own ambient audio in the browser—and stays silent until you ask.",
     category: "Design",
     publishedAt: "2026-12-10",
-    readTime: "4 min read",
     palette: "lime",
     scene: "flow",
     sections: [
@@ -327,7 +308,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Drawing crisp, story-sized PNG cards on HTML5 Canvas so your year looks great anywhere.",
     category: "Design",
     publishedAt: "2026-12-11",
-    readTime: "4 min read",
     palette: "coral",
     scene: "glow",
     sections: [
@@ -352,7 +332,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How Git Wrapped keeps its visual identity intact when `prefers-reduced-motion` is enabled.",
     category: "Design",
     publishedAt: "2026-12-12",
-    readTime: "3 min read",
     palette: "violet",
     scene: "tunnel",
     sections: [
@@ -376,7 +355,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why Git Wrapped runs completely statelessly and forgets your data the moment you close the tab.",
     category: "Engineering",
     publishedAt: "2026-12-13",
-    readTime: "4 min read",
     palette: "lime",
     scene: "ripple",
     sections: [
@@ -401,7 +379,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "How we sanitize GraphQL responses so private repository names never leak into the story.",
     category: "Engineering",
     publishedAt: "2026-12-14",
-    readTime: "4 min read",
     palette: "violet",
     scene: "glow",
     sections: [
@@ -426,7 +403,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Fetching a full year of commits, PRs, reviews, issues, and historical totals in clean queries.",
     category: "Engineering",
     publishedAt: "2026-12-15",
-    readTime: "5 min read",
     palette: "coral",
     scene: "arcs",
     sections: [
@@ -450,7 +426,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Walking the 365-day contribution calendar to find peak output and unbroken runs.",
     category: "Engineering",
     publishedAt: "2026-12-16",
-    readTime: "4 min read",
     palette: "lime",
     scene: "flow",
     sections: [
@@ -475,7 +450,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why deterministic sample data makes onboarding, testing, and sharing effortless.",
     category: "Engineering",
     publishedAt: "2026-12-17",
-    readTime: "3 min read",
     palette: "violet",
     scene: "ripple",
     sections: [
@@ -499,7 +473,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Side projects, Sunday bug fixes, and the quiet magic of building outside the 9-to-5.",
     category: "Culture",
     publishedAt: "2026-12-18",
-    readTime: "4 min read",
     palette: "coral",
     scene: "flow",
     sections: [
@@ -523,7 +496,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why a quieter commit year often marks your biggest leap in engineering growth.",
     category: "Culture",
     publishedAt: "2026-12-19",
-    readTime: "4 min read",
     palette: "violet",
     scene: "tunnel",
     sections: [
@@ -547,7 +519,6 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle: "Why pull requests, code reviews, and issues matter just as much as the commit total.",
     category: "Culture",
     publishedAt: "2026-12-20",
-    readTime: "4 min read",
     palette: "lime",
     scene: "banner",
     sections: [
