@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import type { ReactNode } from "react";
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" className={mona.variable}>
       <head><style dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} /></head>
-      <body><SoftLinks /><KeyboardTaps />{children}</body>
+      <body><SoftLinks /><KeyboardTaps />{children}<Analytics /></body>
     </html>
   );
 }

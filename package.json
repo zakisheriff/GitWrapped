@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@zakisheriff/liquid-glass": "^4.3.2",
     "next": "^16.5.3",
     "react": "^19.3.1",
