@@ -37,10 +37,11 @@ export function buildDeck(wrapped: Wrapped): Chapter[] {
   const deck: Array<Chapter | false> = [
     { id: "intro", label: "Welcome", scene: "ripple", palette: "violet", ms: 3200, Component: Intro },
     { id: "first", label: "Your first contribution", scene: "arcs", palette: "coral", ms: 5200, Component: First },
-    { id: "tally", label: "Your contributions", scene: "flow", palette: "lime", ms: 6400, share: "total", Component: Tally },
+    // Asked before the total is shown, or there would be nothing left to guess.
     Boolean(wrapped.lastTotal) && {
-      id: "guess", label: "This year against last year", scene: "ripple", palette: "violet", ms: 4200, waits: true, share: "total", Component: Guess,
+      id: "guess", label: "This year against last year", scene: "ripple", palette: "violet", ms: 4200, waits: true, Component: Guess,
     },
+    { id: "tally", label: "Your contributions", scene: "flow", palette: "lime", ms: 6400, share: "total", Component: Tally },
     wrapped.languages.length > 0 && {
       id: "languages", label: "Your top languages", scene: "arcs", palette: "coral", ms: 5000, share: "languages", Component: Languages,
     },

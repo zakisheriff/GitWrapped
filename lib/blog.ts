@@ -66,13 +66,13 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Opening the curtain",
         paragraphs: [
           "Every story starts with a calm violet ripple on the Welcome slide, setting the year and your handle before anything else appears. Immediately after, the palette shifts to coral arcs for Your First Contribution—anchoring the entire replay to the exact date your year kicked off.",
-          "From there, the deck builds momentum: Your Contributions tallies commits, pull requests, reviews, and issues into one rhythmic count-up.",
+          "From there, the deck builds momentum. If we have last year’s numbers, the Guess chapter pauses the progress bar and asks you to predict how this year compared. Only then does Your Contributions tally commits, pull requests, reviews, and issues into one rhythmic count-up.",
         ],
       },
       {
         heading: "The middle act: habits and peaks",
         paragraphs: [
-          "Once the baseline is set, the story gets personal. If we have last year’s numbers, the Guess chapter pauses the progress bar and asks you to predict how this year compared. Then come your top languages, your Commit Status verdict, your loudest single day, and your longest unbroken streak.",
+          "Once the baseline is set, the story gets personal. Next come your top languages, your Commit Status verdict, your loudest single day, and your longest unbroken streak.",
           "Each transition shifts the underlying WebGL scene—moving from flowing ribbons to a glowing portal—so you feel the change in chapter even before you read the headline.",
         ],
       },
@@ -164,7 +164,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Holding the progress bar",
         paragraphs: [
-          "Whenever Git Wrapped detects prior-year data, the Guess chapter pauses the auto-advance timer. It asks you to tap whether you think this year was busier, quieter, or about the same as last year before revealing the delta.",
+          "Whenever Git Wrapped detects prior-year data, the Guess chapter pauses the auto-advance timer. It asks you to tap whether you think this year was busier, quieter, or about the same as last year before revealing the delta. Your total stays hidden until you have answered.",
           "That two-second pause forces your intuition to make a bet. Whether you underestimated your own pace or realized you had a quieter, deeper year, the reveal immediately means something.",
         ],
       },

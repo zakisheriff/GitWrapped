@@ -15,8 +15,8 @@ export function Tally({ wrapped }: SlideProps) {
   return (
     <div className="stack center">
       <Beat show={phase >= 1 && phase < 3}>
-        <h2 className="title">You were busy this year</h2>
-        <Beat show={phase >= 2}><p className="note">So we counted.</p></Beat>
+        <h2 className="title">{wrapped.lastTotal ? "So, how many exactly?" : "You were busy this year"}</h2>
+        <Beat show={phase >= 2}><p className="note">{wrapped.lastTotal ? "We counted every one." : "So we counted."}</p></Beat>
       </Beat>
       <Beat show={phase >= 3}>
         <p className="lead">{words}</p>

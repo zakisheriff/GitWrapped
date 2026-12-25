@@ -18,7 +18,6 @@ export function Guess({ wrapped }: SlideProps) {
   const [revealed, setRevealed] = useState(false);
   const phase = usePhase(300, 1500, 3000);
   const before = active && phase >= 1 ? last : 0;
-  const now = !active ? 0 : revealed ? wrapped.total : last;
 
   useEffect(() => {
     if (!guess) return;
@@ -29,7 +28,10 @@ export function Guess({ wrapped }: SlideProps) {
     return () => clearTimeout(timer);
   }, [guess, release]);
 
-  const size = Math.abs(change) >= 10 ? `${num(Math.round(Math.abs(change) + 1))}× last year` : `${percent(Math.abs(change))} ${change < 0 ? "down" : "up"} on last year`;
+  // Only how it compares. The number itself is saved for the next slide.
+  const huge = change >= 10;
+  const size = huge ? `${num(Math.round(change + 1))}×` : percent(Math.abs(change));
+  const against = huge ? "last year" : change === 0 ? "between the two years" : `${change < 0 ? "down" : "up"} on last year`;
 
   return (
     <div className="stack center">
@@ -49,8 +51,8 @@ export function Guess({ wrapped }: SlideProps) {
       </Beat>
       <Beat show={revealed}>
         <p className="lead">{truth === "More" ? "You turned it up" : truth === "Fewer" ? "You touched some grass" : "Steady as ever"}</p>
-        <Roll className="huge" value={now} seconds={2} />
-        <p className="note">That’s <strong>{size}</strong>.</p>
+        <p className="huge">{size}</p>
+        <p className="title">{against}</p>
       </Beat>
     </div>
   );
