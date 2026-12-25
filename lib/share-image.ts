@@ -112,14 +112,15 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   context.font = wide(900, 40);
   context.fillText(`Git Wrapped ${year}`, WIDTH / 2, HEIGHT - 110);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The card could not be drawn"))), "image/png"),
-  );
+  // toBlob waits for the page to go idle, which an animated page never does.
+  // JPEG also shrinks the film grain from megabytes to kilobytes.
+  const [, data] = canvas.toDataURL("image/jpeg", 0.93).split(",");
+  return new Blob([Uint8Array.from(atob(data), (char) => char.charCodeAt(0))], { type: "image/jpeg" });
 }
 
 /** Opens the share sheet where there is one, and downloads the card where there is not. */
 export async function shareOrSave(blob: Blob, name: string) {
-  const file = new File([blob], name, { type: "image/png" });
+  const file = new File([blob], name, { type: blob.type });
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });

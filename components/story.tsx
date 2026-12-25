@@ -169,7 +169,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     setSharing("busy");
     try {
       const blob = await shareImage(shareSpec(kind, wrapped), wrapped.year);
-      await shareOrSave(blob, `git-wrapped-${wrapped.year}-${wrapped.login}-${kind}.png`);
+      await shareOrSave(blob, `git-wrapped-${wrapped.year}-${wrapped.login}-${kind}.jpg`);
       setSharing("idle");
     } catch {
       setSharing("failed");
