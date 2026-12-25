@@ -104,9 +104,9 @@
 
 /* Time machine */
 .two-lines { min-height: 2.8em; }
-.years { max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.years button { min-height: 40px; padding: 0 0.85rem; border-radius: 99px; font-stretch: 125%; font-weight: 700; font-size: 0.85rem; color: #fff; }
-.years [aria-pressed="true"] { background: var(--ink); color: #111; }
+.years { width: 100%; margin-top: 0.8rem; }
+.years > * { width: 100%; }
+.ends { display: flex; justify-content: space-between; margin-top: 0.5rem; font-weight: 700; font-size: 0.85rem; }
 
 /* Share cards */
 .gallery { width: 100%; }

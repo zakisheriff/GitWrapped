@@ -1,8 +1,12 @@
+import { GlassSegmented, GlassSlider } from "@zakisheriff/liquid-glass";
 import { useEffect, useState } from "react";
 import { num } from "@/lib/format";
 import type { YearTotal } from "@/lib/types";
 import type { SlideProps } from "../deck";
 import { Beat, useCount, usePhase, useSlide } from "../slide";
+
+/** More years than this will not fit across a phone, so they become a slider. */
+const SEGMENT_LIMIT = 6;
 
 function remark(years: YearTotal[], index: number) {
   const { total } = years[index];
@@ -36,10 +40,19 @@ export function TimeMachine({ wrapped }: SlideProps) {
         <p className="huge">{num(value)}</p>
         <p className="lead">contributions</p>
         <p className="note two-lines">{remark(years, chosen)}</p>
-        <div className="years" role="group" aria-label="Choose a year">
-          {years.map(({ year }, index) => (
-            <button key={year} aria-pressed={index === chosen} onClick={() => setChosen(index)}>{year}</button>
-          ))}
+        <div className="years">
+          {years.length <= SEGMENT_LIMIT ? (
+            <GlassSegmented options={years.map(({ year }) => String(year))} value={chosen} onChange={setChosen} aria-label="Choose a year" />
+          ) : (
+            <>
+              <GlassSlider
+                min={0} max={years.length - 1} step={1} value={chosen} tint="var(--ink)"
+                onChange={(value) => setChosen(Math.round(value))}
+                aria-label="Choose a year" aria-valuetext={String(years[chosen].year)}
+              />
+              <p className="ends"><span>{years[0].year}</span><span>{years.at(-1)!.year}</span></p>
+            </>
+          )}
         </div>
       </Beat>
     </div>
