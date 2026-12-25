@@ -18,9 +18,9 @@ export function Versus({ wrapped }: SlideProps) {
   return (
     <div className="center">
       <Avatar login={wrapped.login} src={wrapped.avatar} className="large" />
-      <h2 className="title">Settle it with @friend</h2>
+      <h2 className="title">Settle it Head to Head</h2>
       <form className="ask" onSubmit={compare}>
-        <HandleInput value={rival} onChange={setRival} placeholder="@friend" label="Your friend’s GitHub handle" />
+        <HandleInput value={rival} onChange={setRival} label="GitHub handle to compare with" />
         <Spectrum type="submit" busy={busy} aria-label={busy ? "Comparing…" : "Compare"}><Swap shown={Number(busy)}>{["Compare", "Comparing…"]}</Swap></Spectrum>
       </form>
     </div>

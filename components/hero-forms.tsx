@@ -42,11 +42,11 @@ export function HeroForms({ typed }: { typed: Typed }) {
   return (
     <>
       <form ref={form} className="duel" data-versus={versus} onSubmit={open}>
-        <div className="you"><HandleInput value={you} onChange={setYou} placeholder="@you" label="Your GitHub handle" /></div>
+        <div className="you"><HandleInput value={you} onChange={setYou} label="GitHub handle" /></div>
         <div className="friend" inert={!versus}>
           <div>
             <span>vs</span>
-            <HandleInput value={friend} onChange={setFriend} placeholder="@friend" label="Your friend’s GitHub handle" required={versus} />
+            <HandleInput value={friend} onChange={setFriend} label="Second GitHub handle" required={versus} />
           </div>
         </div>
         {/* Every field is always here. They only open and close, so nothing jumps. */}
@@ -58,7 +58,7 @@ export function HeroForms({ typed }: { typed: Typed }) {
                 <div>
                   <HandleInput
                     value={more[at] ?? ""} onChange={(name) => setMore(more.map((old, index) => (index === at ? name : old)))}
-                    placeholder="@friend" label={`GitHub handle ${at + 3}`} required={false}
+                    label={`GitHub handle ${at + 3}`} required={false}
                   />
                   <GlassButton icon={<Cross />} variant="clear" type="button" aria-label={`Remove person ${at + 3}`} onClick={() => setMore(more.filter((_, index) => index !== at))} />
                 </div>

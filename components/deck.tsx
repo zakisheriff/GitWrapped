@@ -57,7 +57,7 @@ export function buildDeck(wrapped: Wrapped): Chapter[] {
     },
     { id: "outro", label: "The end of the year", scene: "ripple", palette: "violet", ms: 4200, Component: Outro },
     { id: "cards", label: "Your share cards", scene: "glow", palette: "coral", ms: 900, Component: Cards },
-    { id: "versus", label: "Compare with a friend", scene: "ripple", palette: "lime", ms: 1200, Component: Versus },
+    { id: "versus", label: "Head to Head", scene: "ripple", palette: "lime", ms: 1200, Component: Versus },
   ];
   return deck.filter((chapter) => chapter !== false);
 }

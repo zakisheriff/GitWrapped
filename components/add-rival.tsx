@@ -20,7 +20,7 @@ export function AddRival({ players }: { players: string[] }) {
   };
   return (
     <form className="ask" onSubmit={add}>
-      <HandleInput value={rival} onChange={setRival} placeholder="Add @friend" label="GitHub handle to add" />
+      <HandleInput value={rival} onChange={setRival} label="GitHub handle to add" />
       <Spectrum type="submit" busy={busy} aria-label={busy ? "Adding…" : "Add"}><Swap shown={Number(busy)}>{["Add", "Adding…"]}</Swap></Spectrum>
     </form>
   );
