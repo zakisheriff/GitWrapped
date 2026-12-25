@@ -5,11 +5,12 @@ import { wrappedYear } from "@/lib/year";
 export const dynamic = "force-dynamic";
 
 export default function Home() {
+  const year = wrappedYear();
   return (
     <main className="landing">
-      <Backdrop scene="ripple" palette="violet" />
-      <h1>Git<br />Wrapped</h1>
-      <HeroForms year={wrappedYear()} />
+      <Backdrop scene="banner" palette="lime" wordmark={year} />
+      <h1 data-wordmark><span>GitHub {year} Wrapped</span></h1>
+      <HeroForms year={year} />
     </main>
   );
 }

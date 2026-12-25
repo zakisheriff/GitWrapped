@@ -1,5 +1,5 @@
 .landing, .notice { position: relative; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
-.landing { --ink: var(--violet); }
+.landing { --ink: var(--lime); }
 .landing .lead { min-height: 3.9em; }
 .duel { width: min(100%, 38rem); display: flex; align-items: center; gap: 10px; }
 .duel > :not(span):not(button) { flex: 1; min-width: 0; }
@@ -8,7 +8,10 @@
   .duel > :not(span):not(button) { flex: none; }
 }
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
-.landing h1 { font-stretch: 125%; font-weight: 900; font-size: clamp(3rem, 13vw, 8.5rem); line-height: 0.9; letter-spacing: -0.055em; }
+/* The shader paints the wordmark into this box. The text shows only if it cannot. */
+.landing h1 { width: min(100%, 60rem); aspect-ratio: 6.6; display: grid; place-items: center; margin: 0 0 clamp(2rem, 9svh, 5.5rem); padding: 0; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
+.landing h1[data-drawn] span { opacity: 0; }
+@media (max-width: 640px) { .landing h1 { aspect-ratio: 2.2; } }
 .landing .lead { max-width: 25rem; }
 .logo svg { width: 48px; display: block; }
 .notice { --ink: var(--coral); color: var(--ink); }
