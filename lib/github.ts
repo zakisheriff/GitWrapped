@@ -1,0 +1,86 @@
+import "server-only";
+import { unstable_cache } from "next/cache";
+import { parseUser, parseYears, type UserResponse, type YearsResponse } from "./github-parse";
+import type { RawYear } from "./types";
+
+export type GitHubErrorKind = "no-token" | "not-found" | "rate-limited" | "unavailable";
+
+export class GitHubError extends Error {
+  constructor(readonly kind: GitHubErrorKind) {
+    super(kind);
+  }
+}
+
+export const USER_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    login name createdAt
+    contributionsCollection(from: $from, to: $to) {
+      contributionYears
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      totalPullRequestReviewContributions
+      totalRepositoriesWithContributedCommits
+      contributionCalendar { weeks { contributionDays { date contributionCount } } }
+      commitContributionsByRepository(maxRepositories: 100) {
+        contributions(first: 1, orderBy: { field: OCCURRED_AT, direction: ASC }) {
+          totalCount
+          nodes { occurredAt }
+        }
+        repository {
+          name description isPrivate stargazerCount
+          owner { login }
+          primaryLanguage { name }
+        }
+      }
+    }
+  }
+}`;
+
+export const yearsQuery = (years: number[]) => `query($login: String!) {
+  user(login: $login) {
+    ${years
+      .map(
+        (year) =>
+          `y${year}: contributionsCollection(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z") { contributionCalendar { totalContributions } }`,
+      )
+      .join("\n    ")}
+  }
+}`;
+
+async function graphql<T>(query: string, variables: Record<string, string>): Promise<T> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) throw new GitHubError("no-token");
+
+  const response = await fetch("https://api.github.com/graphql", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(20_000),
+  }).catch(() => {
+    throw new GitHubError("unavailable");
+  });
+
+  if (response.status === 403 || response.status === 429) throw new GitHubError("rate-limited");
+  if (!response.ok) throw new GitHubError("unavailable");
+
+  const body = (await response.json()) as { data?: T; errors?: Array<{ type?: string }> };
+  if (body.errors?.some(({ type }) => type === "NOT_FOUND")) throw new GitHubError("not-found");
+  if (body.errors?.some(({ type }) => type === "RATE_LIMITED")) throw new GitHubError("rate-limited");
+  if (body.errors || !body.data) throw new GitHubError("unavailable");
+  return body.data;
+}
+
+async function loadYear(login: string, year: number): Promise<RawYear> {
+  const user = await graphql<UserResponse>(USER_QUERY, {
+    login,
+    from: `${year}-01-01T00:00:00Z`,
+    to: `${year}-12-31T23:59:59Z`,
+  });
+  const years = user.user.contributionsCollection.contributionYears.filter((entry) => entry <= year);
+  const totals = years.length ? await graphql<YearsResponse>(yearsQuery(years), { login }) : { user: {} };
+  return parseUser(user, year, parseYears(totals));
+}
+
+/** An hour is fresh enough for a year in review, and kind to the rate limit. */
+export const fetchYear = unstable_cache(loadYear, ["github-year"], { revalidate: 3600 });
