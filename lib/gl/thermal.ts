@@ -35,7 +35,7 @@ float flow(vec2 q){
   vec2 w = vec2(noise(r * 2.2 + time * .07), noise(r * 2.2 + 9. - time * .06)) - .5;
   float n = noise(vec2(r.x * 1.5, r.y * 5.2) + w * 2.4 + vec2(time * .09, 0.));
   float edge = smoothstep(.17, .46, abs(q.y + q.x * .22));
-  return smoothstep(.12, .8, n) * edge * 1.15;
+  return smoothstep(.06, .7, n) * edge * 1.15;
 }
 // Two planetary rings crossing opposite corners.
 float arcs(vec2 q){
