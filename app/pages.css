@@ -1,5 +1,6 @@
 .notice, .hero { position: relative; min-height: 100svh; padding: 24px 20px; display: grid; justify-items: center; align-content: center; gap: 1.4rem; text-align: center; }
-.landing { --ink: var(--violet); }
+.landing { position: relative; --ink: var(--violet); }
+.landing .backdrop { position: absolute; height: 100svh; }
 .hero { min-height: calc(100svh - 150px); }
 .head-to-head { width: min(100% - 40px, 66rem); margin: 0 auto 28px; padding: 24px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 40px; border-radius: 28px; background: #1c1c1de8; }
 .head-to-head > div { flex: 1 1 17rem; max-width: 26rem; }
