@@ -9,7 +9,7 @@
   gap: 2rem;
 }
 
-.blog-page > *:not(.behind) {
+.blog-page > *:not(.backdrop) {
   position: relative;
 }
 
@@ -189,10 +189,6 @@
   font-size: 1rem;
   line-height: 1.25;
   color: #fff;
-}
-
-@supports (-webkit-touch-callout: none) and (height: 100svh) {
-  .blog-page { min-height: var(--full); padding-block: calc(40px + var(--lead)) calc(80px + var(--foot)); }
 }
 
 /* White, because violet words get lost on the violet waves behind them. */

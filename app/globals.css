@@ -29,19 +29,6 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* As tall as the screen gets, so it holds still while the browser bars shrink and grow. */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
-.screen, .behind { display: contents; }
-/* iPhones: the page runs under Safari's bars instead of stopping at them. See components/screen.tsx. */
-:root { --lead: 0px; --foot: 0px; }
-@supports (-webkit-touch-callout: none) and (height: 100svh) {
-  :root { --lead: 66px; --foot: 104px; --full: calc(100svh + var(--lead) + var(--foot)); }
-  /* Its own bounce would fight the ease back out of the spare edges. */
-  html { height: auto; overscroll-behavior-y: none; }
-  body { height: auto; }
-  .screen { display: block; position: relative; min-height: var(--full); }
-  .behind { display: block; position: absolute; inset: 0; overflow: clip; pointer-events: none; }
-  /* Safari cuts anything pinned off at its bars, so the canvas is not pinned: it follows the scroll itself. */
-  .behind > .backdrop { position: absolute; inset: 0 0 auto; height: calc(100lvh + var(--lead) + var(--foot)); }
-}
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
 .title, .big, .huge, .lead, .year-mark, .wide { font-stretch: 125%; text-wrap: balance; }
