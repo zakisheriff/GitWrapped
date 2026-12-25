@@ -27,13 +27,16 @@ function fit(context: CanvasRenderingContext2D, text: string, width: number) {
   return `${text.slice(0, end)}…`;
 }
 
+let studio: { canvas: HTMLCanvasElement; thermal: Thermal | null } | null = null;
+
+/** Compiling the shader is the slow part, so every card shares one canvas. */
 function background(spec: ShareSpec) {
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH / 2;
-  canvas.height = HEIGHT / 2;
-  const thermal = Thermal.create(canvas);
-  thermal?.draw(24, { scene: spec.scene, palette: spec.palette, level: 1 });
-  return { canvas, release: () => thermal?.dispose() };
+  if (!studio) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH / 2, height: HEIGHT / 2 });
+    studio = { canvas, thermal: Thermal.create(canvas) };
+  }
+  studio.thermal?.draw(24, { scene: spec.scene, palette: spec.palette, level: 1 });
+  return studio.canvas;
 }
 
 export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
@@ -45,11 +48,9 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   canvas.height = HEIGHT;
   const context = canvas.getContext("2d")!;
 
-  const art = background(spec);
   context.fillStyle = "#1c1c1d";
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.drawImage(art.canvas, 0, 0, WIDTH, HEIGHT);
-  art.release();
+  context.drawImage(background(spec), 0, 0, WIDTH, HEIGHT);
 
   // Keep the type legible wherever the waves happen to be.
   const rows = spec.rows ?? [];
