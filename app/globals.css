@@ -62,19 +62,20 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .title, .big, .huge, .year-mark, .title strong, .wheel i, .comma i { background: none; -webkit-text-fill-color: currentColor; }
 }
 
-/* Rolling numbers. Each digit sits on a wheel driven in JS so every phone renders all digits cleanly. */
+/* Rolling numbers. Each wheel is one strip of digits that slides behind a window with soft edges. At rest only one digit is inside it. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.roll.roll { background: none; -webkit-text-fill-color: currentColor; --roll: cubic-bezier(0.22, 1, 0.3, 1); }
+.roll.roll { background: none; -webkit-text-fill-color: currentColor; }
 .wheels { display: flex; justify-content: center; }
-.wheel, .comma { position: relative; display: block; height: 1.6em; margin-block: -0.3em; line-height: 1.6; width: 0; opacity: 0; transition: width calc(var(--time) * 0.6) var(--roll), opacity calc(var(--time) * 0.4); }
+.wheel, .comma { position: relative; display: block; height: 1.6em; margin-block: -0.3em; line-height: 1.6; width: 0; opacity: 0; transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s; }
 .wheel[data-on="true"] { width: calc(1ch - 0.03em); opacity: 1; }
 .comma[data-on="true"] { width: 0.27em; opacity: 1; }
-.wheel i, .comma i { position: absolute; inset: 0 -0.08em; display: block; text-align: center; font-style: normal; color: var(--fill, var(--ink)); }
+.wheel > span { position: absolute; inset: 0 -0.15em; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 0.12em, #000 0.36em, #000 calc(100% - 0.36em), transparent calc(100% - 0.12em)); mask-image: linear-gradient(transparent 0.12em, #000 0.36em, #000 calc(100% - 0.36em), transparent calc(100% - 0.12em)); }
+.wheel i, .comma i { display: block; text-align: center; font-style: normal; color: var(--fill, var(--ink)); }
+.wheel i { white-space: pre; line-height: 1.1; line-height: round(1.1em, 1px); margin-top: 0.25em; will-change: transform; }
+.comma i { position: absolute; inset: 0 -0.1em; }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
-  .wheel i, .comma i { background-color: var(--fill, var(--ink)); background-image: url("/grain.svg"); background-size: 150px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .wheel i, .comma i { background-color: var(--fill, var(--ink)); background-image: url("/grain.png"); background-size: 150px; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 }
-.wheel i { opacity: 0; transform: translate3d(0, 0, 0); will-change: transform, opacity; }
-.wheel i[data-now="true"] { opacity: 1; }
 
 /* White fills need dark lettering. */
 .light { color: #111 !important; }

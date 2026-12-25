@@ -8,7 +8,8 @@ const cheer = (value: number) =>
 
 export function Tally({ wrapped }: SlideProps) {
   const phase = usePhase(200, 900, 2500, 5000);
-  const value = useCount(wrapped.total, phase >= 3, 2400);
+  // Only draws the slide again when the words change, so the number has the phone to itself.
+  const words = useCount(wrapped.total, phase >= 3, 2400, cheer);
   // Private work counts towards the total, but GitHub only says how much there was.
   const hidden = wrapped.total - wrapped.commits - wrapped.pullRequests - wrapped.reviews - wrapped.issues;
   return (
@@ -18,7 +19,7 @@ export function Tally({ wrapped }: SlideProps) {
         <Beat show={phase >= 2}><p className="note">So we counted.</p></Beat>
       </Beat>
       <Beat show={phase >= 3}>
-        <p className="lead">{cheer(value)}</p>
+        <p className="lead">{words}</p>
         <Roll className="huge" value={phase >= 3 ? wrapped.total : 0} seconds={2.4} landed={phase >= 4} />
         <p className="title">contributions</p>
         <Beat show={phase >= 4}>

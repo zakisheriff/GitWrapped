@@ -31,20 +31,22 @@ export function usePhase(...times: number[]) {
 }
 
 /** Counts up to a number, easing out so the last digits land softly. */
-export function useCount(target: number, run: boolean, duration = 2200) {
-  const [value, setValue] = useState(0);
+export function useCount<T = number>(target: number, run: boolean, duration = 2200, read = (count: number) => count as T) {
+  const [value, setValue] = useState(() => read(0));
   useEffect(() => {
-    if (!run) return setValue(0);
-    if (reducedMotion()) return setValue(target);
+    if (!run) return setValue(() => read(0));
+    if (reducedMotion()) return setValue(() => read(target));
     let frame = 0;
     const started = performance.now();
     const tick = (now: number) => {
       const t = Math.min(Math.max((now - started) / duration, 0), 1);
-      setValue(Math.round(target * (1 - (1 - t) ** 4)));
+      const count = Math.round(target * (1 - (1 - t) ** 4));
+      setValue(() => read(count));
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
+    // `read` is a fixed function, never a new one per render.
   }, [target, run, duration]);
   return value;
 }
