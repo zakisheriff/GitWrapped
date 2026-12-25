@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { Screen } from "@/components/screen";
 import { KeyboardTaps } from "@/components/keyboard-taps";
 import { SoftLinks } from "@/components/soft-links";
 import { SITE } from "@/lib/site";
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-theme="dark" className={mona.variable}>
       <head><style dangerouslySetInnerHTML={{ __html: FIRST_PAINT }} /></head>
-      <body><SoftLinks /><KeyboardTaps />{children}</body>
+      <body><SoftLinks /><KeyboardTaps /><Screen>{children}</Screen></body>
     </html>
   );
 }

@@ -106,5 +106,5 @@ export function Backdrop(props: Props) {
       thermal.dispose();
     };
   }, []);
-  return <canvas ref={canvas} className="backdrop" aria-hidden="true" />;
+  return <div className="behind"><canvas ref={canvas} className="backdrop" aria-hidden="true" /></div>;
 }

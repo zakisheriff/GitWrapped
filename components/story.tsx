@@ -82,7 +82,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     const resize = () => {
       const scale = Math.min(devicePixelRatio, 1.5) * (innerWidth > 1400 ? 0.7 : 1);
       surface.width = Math.round(innerWidth * scale);
-      surface.height = Math.round(innerHeight * scale);
+      surface.height = Math.round(surface.clientHeight * scale);
     };
     resize();
     addEventListener("resize", resize);
@@ -178,7 +178,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       dragged.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    const reach = start.from - dy / innerHeight;
+    const reach = start.from - dy / event.currentTarget.clientHeight;
     const bound = Math.min(Math.max(reach, 0), deck.length - 1);
     position.current = bound + Math.max(Math.min((reach - bound) * 0.25, 0.1), -0.1);
   };
@@ -186,7 +186,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
     const start = drag.current;
     drag.current = null;
     if (!start?.vertical) return;
-    const moved = (start.y - event.clientY) / innerHeight;
+    const moved = (start.y - event.clientY) / event.currentTarget.clientHeight;
     const quick = performance.now() - start.at < 350 && Math.abs(moved) > 0.04;
     go(Math.round(start.from) + (Math.abs(moved) > 0.18 || quick ? Math.sign(moved) : 0), SWIPE);
   };

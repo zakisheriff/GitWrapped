@@ -9,7 +9,7 @@
   gap: 2rem;
 }
 
-.blog-page > *:not(.backdrop) {
+.blog-page > *:not(.behind) {
   position: relative;
 }
 
@@ -206,4 +206,8 @@
   font-size: 1rem;
   line-height: 1.25;
   color: #fff;
+}
+
+@supports (-webkit-touch-callout: none) and (height: 100svh) {
+  .blog-page { min-height: 100%; padding-block: calc(40px + var(--lead)) calc(80px + var(--foot)); }
 }

@@ -2,10 +2,7 @@
 /* Pinned to the top, so the wordmark holds still while the form grows. */
 .landing { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 17vh; padding-top: 17svh; transition: color 0.6s; }
 /* The waves and the wordmark are one picture, and it belongs to the page: they scroll together, never one after the other. */
-.landing > .backdrop { position: absolute; height: 100%; }
-/* From the third person on, a phone has to scroll. Then the page also fills the space the browser bars leave. */
-.landing { transition: color 0.6s, min-height 0.65s; }
-.landing:has(.extra:first-child[data-open="true"]) { min-height: 100lvh; }
+.landing .backdrop.backdrop { position: absolute; height: 100%; }
 .landing .themes { margin-top: 0.4rem; }
 /* The gap for the friend opens sideways on wide screens and downwards on phones. The fields never
    change size: their glass edge is drawn for one width and smears if it is stretched. */
@@ -37,7 +34,7 @@
   .extra, .extra[data-open="true"] { width: 100%; }
   .extra > div { width: 100%; margin-inline: 0; }
 }
-.landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
+.landing > *:not(.behind), .notice > *:not(.behind) { position: relative; }
 /* The shader paints the wordmark into this box. The text stays hidden unless it cannot, so it never flashes on a refresh. */
 main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4vw, 40px); right: clamp(20px, 4vw, 40px); }
 .landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33vh, 44vw), 20rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4vh, 2.5rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
@@ -47,12 +44,12 @@ main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4
 .notice { --ink: var(--coral); color: var(--ink); }
 .notice p { max-width: 26rem; }
 
-.loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; }
+.loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; }
 .loading .atom { height: 56px; animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { from { transform: scale(0.85); opacity: 0.5; } }
 
 .versus { position: relative; min-height: 100vh; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
-.versus > *:not(.backdrop) { position: relative; }
+.versus > *:not(.behind) { position: relative; }
 .versus { grid-template-columns: minmax(0, 1fr); }
 .table-card { width: min(100%, 34rem); background: #1c1c1de0; }
 .table-card .title { margin: 0; padding: 1.7rem 1.2rem 0.6rem; overflow-wrap: anywhere; }
@@ -106,3 +103,12 @@ main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4
 .about section + section { border-top: 1.5px solid #9d97f74d; }
 .about h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.35rem; }
 .about section p { color: #e4e4e8; line-height: 1.5; }
+
+@supports (-webkit-touch-callout: none) and (height: 100svh) {
+  .landing, .notice, .versus { min-height: 100%; }
+  .landing { padding-top: calc(17svh + var(--lead)); padding-bottom: calc(24px + var(--foot)); }
+  .notice { padding-block: calc(24px + var(--lead)) calc(24px + var(--foot)); }
+  .versus { padding-block: calc(96px + var(--lead)) calc(48px + var(--foot)); }
+  .loading { padding-block: var(--lead) var(--foot); }
+  main > .star-link.star-link { top: calc(20px + var(--lead)); }
+}
