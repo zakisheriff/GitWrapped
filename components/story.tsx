@@ -9,7 +9,8 @@ import { shareImage, shareOrSave } from "@/lib/share-image";
 import { nextTrackIndex, Soundtrack, TRACKS } from "@/lib/sound";
 import type { Wrapped } from "@/lib/types";
 import { buildDeck } from "./deck";
-import { Back, Down, Equalizer, Mark, Sound } from "./icons";
+import { Back, Down, Mark } from "./icons";
+import { MusicButton } from "./music-button";
 import { reducedMotion, SlideContext } from "./slide";
 import { Spectrum } from "./spectrum";
 import { Swap } from "./swap";
@@ -251,18 +252,7 @@ export function Story({ wrapped }: { wrapped: Wrapped }) {
       <header className="story-top">
         <GlassButton href="/" icon={<Back />} aria-label="Leave the story" />
         <a className="mark" href="https://theatom.lk" target="_blank" rel="noopener" aria-label="The Atom"><Mark /></a>
-        {trackIndex === null ? (
-          <GlassButton icon={<Sound on={false} />} onClick={cycleSound} aria-label="Play music" />
-        ) : (
-          <GlassButton
-            className="music-toggle"
-            icon={<Equalizer on />}
-            onClick={cycleSound}
-            aria-label={`Music: ${TRACKS[trackIndex].label}. ${trackIndex + 1 < TRACKS.length ? "Tap for next song" : "Tap to turn off"}`}
-          >
-            {TRACKS[trackIndex].label}
-          </GlassButton>
-        )}
+        <MusicButton track={trackIndex} onClick={cycleSound} />
       </header>
 
       <footer className="story-bottom">
