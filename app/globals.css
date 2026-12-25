@@ -38,7 +38,7 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .lead { font-size: 1.1rem; font-weight: 600; line-height: 1.25; }
 .note { font-size: 1rem; line-height: 1.4; max-width: 21rem; margin-inline: auto; text-wrap: balance; }
 .note strong { font-weight: 800; }
-.year-mark { font-stretch: 75%; font-size: clamp(7rem, 38vw, 15rem); font-weight: 900; line-height: 1; letter-spacing: -0.05em; transform: skewX(-11deg); }
+.year-mark { font-stretch: 75%; font-size: clamp(7rem, 38vw, 15rem); font-weight: 900; line-height: 1; letter-spacing: -0.05em; transform: skewX(-11deg); white-space: nowrap; }
 
 /* Film grain inside the letters, to match the waves behind them. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -53,6 +53,7 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
     margin: -0.06em -0.08em -0.16em;
   }
   .title strong { --fill: #fff; }
+  .year-mark { padding-inline: 0.2em; margin-inline: -0.2em; }
 }
 @media (forced-colors: active) {
   .title, .big, .huge, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
