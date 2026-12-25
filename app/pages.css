@@ -2,8 +2,8 @@
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 .landing h1 { font-stretch: 125%; font-weight: 900; font-size: clamp(3rem, 13vw, 8.5rem); line-height: 0.9; letter-spacing: -0.055em; }
 .landing .lead { max-width: 25rem; }
-.quiet { font-weight: 700; text-underline-offset: 4px; padding: 0.6rem; border-radius: 8px; }
 .logo svg { width: 48px; display: block; }
+.notice { --ink: var(--coral); color: var(--ink); }
 .notice p { max-width: 26rem; }
 
 .loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.4rem; }
@@ -12,7 +12,8 @@
 
 .versus { position: relative; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
 .versus > *:not(.backdrop) { position: relative; }
-.versus table { width: min(100%, 34rem); border-collapse: collapse; background: #1c1c1de0; border-radius: 20px; }
+.table-card { width: min(100%, 34rem); background: #1c1c1dcc; }
+.versus table { width: 100%; border-collapse: collapse; }
 .versus th, .versus td { padding: 0.95rem 0.6rem; border-bottom: 1.5px solid #cbf26a4d; width: 33.33%; overflow-wrap: anywhere; }
 .versus tr:last-child > * { border-bottom: 0; }
 .versus td { font-stretch: 125%; font-weight: 600; font-size: 1.05rem; color: #c3c3c8; }
@@ -20,4 +21,3 @@
 .versus thead th { font-stretch: 125%; font-weight: 800; color: #fff; }
 .versus tbody th { font-size: 0.85rem; font-weight: 600; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
-a.pill, a.ghost { display: inline-grid; align-items: center; text-decoration: none; }

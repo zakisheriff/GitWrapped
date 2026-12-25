@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import type { GitHubErrorKind } from "@/lib/github";
 import { Backdrop } from "./backdrop";
 
@@ -18,8 +18,8 @@ export function Notice({ kind }: { kind: keyof typeof COPY }) {
       <h1 className="title">{title}</h1>
       <p>{body}</p>
       <div className="row">
-        <Link className="pill" href="/">Try a username</Link>
-        <Link className="ghost" href="/demo">Watch the demo</Link>
+        <GlassButton href="/" variant="filled" tint="#fff" className="light">Try a username</GlassButton>
+        <GlassButton href="/demo">Watch the demo</GlassButton>
       </div>
     </main>
   );

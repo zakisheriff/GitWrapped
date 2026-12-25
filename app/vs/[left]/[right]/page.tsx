@@ -1,5 +1,5 @@
+import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Backdrop } from "@/components/backdrop";
 import { Notice } from "@/components/notice";
 import { num } from "@/lib/format";
@@ -36,7 +36,7 @@ export default async function VersusPage({ params }: Props) {
     <main className="versus">
       <Backdrop scene="ripple" palette="lime" />
       <h1 className="title">{score === 0 ? "It’s a draw. Merge already" : `@${score > 0 ? a.login : b.login} takes ${a.year}`}</h1>
-      <table>
+      <GlassCard padding="4px 8px" className="table-card"><table>
         <thead><tr><th scope="col">@{a.login}</th><td /><th scope="col">@{b.login}</th></tr></thead>
         <tbody>
           {rows.map(([label, one, two]) => (
@@ -47,10 +47,10 @@ export default async function VersusPage({ params }: Props) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></GlassCard>
       <div className="row">
-        <Link className="pill" href={`/${a.login}`}>Back to @{a.login}</Link>
-        <Link className="ghost" href={`/${b.login}`}>See @{b.login}’s year</Link>
+        <GlassButton href={`/${a.login}`} variant="filled" tint="#fff" className="light">Back to @{a.login}</GlassButton>
+        <GlassButton href={`/${b.login}`}>See @{b.login}’s year</GlassButton>
       </div>
     </main>
   );

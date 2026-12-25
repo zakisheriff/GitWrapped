@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GlassButton } from "@zakisheriff/liquid-glass";
 import { Backdrop } from "@/components/backdrop";
 import { StartForm } from "@/components/start-form";
 import { wrappedYear } from "@/lib/year";
@@ -12,7 +12,7 @@ export default function Home() {
       <h1>Git<br />Wrapped</h1>
       <p className="lead">Your {wrappedYear()} on GitHub, played back to you. The streaks, the all-nighters, the repo you swore you’d finish.</p>
       <StartForm />
-      <Link className="quiet" href="/demo">Watch the demo</Link>
+      <GlassButton href="/demo" variant="clear">Watch the demo</GlassButton>
     </main>
   );
 }

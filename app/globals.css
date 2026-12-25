@@ -38,16 +38,8 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .note strong { font-weight: 800; }
 .year-mark { font-size: clamp(5rem, 24vw, 11rem); font-weight: 900; line-height: 1; letter-spacing: -0.07em; font-style: italic; transform: skewX(-8deg); }
 
-.pill, .ghost {
-  min-height: 48px; padding: 0 1.5rem; border-radius: 99px; font-weight: 700; font-size: 0.95rem;
-  background: #fff; color: #111; white-space: nowrap; transition: transform 0.25s var(--out), opacity 0.2s;
-}
-.ghost { background: #ffffff17; color: #fff; }
 /* White fills need dark lettering. */
 .light { color: #111 !important; }
-
-.pill:active, .ghost:active { transform: scale(0.95); }
-.pill:disabled { opacity: 0.6; cursor: progress; }
 
 .ask { display: flex; align-items: center; gap: 10px; width: min(100%, 26rem); }
 .ask > :first-child { flex: 1; min-width: 0; }
