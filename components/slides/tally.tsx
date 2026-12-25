@@ -1,5 +1,6 @@
 import { num, plural } from "@/lib/format";
 import type { SlideProps } from "../deck";
+import { Roll } from "../roll";
 import { Beat, useCount, usePhase } from "../slide";
 
 const cheer = (value: number) =>
@@ -18,7 +19,7 @@ export function Tally({ wrapped }: SlideProps) {
       </Beat>
       <Beat show={phase >= 3}>
         <p className="lead">{cheer(value)}</p>
-        <p className="huge" data-landed={phase >= 4}>{num(value)}</p>
+        <Roll className="huge" value={phase >= 3 ? wrapped.total : 0} seconds={2.4} landed={phase >= 4} />
         <p className="title">contributions</p>
         <Beat show={phase >= 4}>
           <p className="note">

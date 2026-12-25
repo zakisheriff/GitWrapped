@@ -1,12 +1,12 @@
 import type { CSSProperties } from "react";
-import { num, shortDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
 import type { SlideProps } from "../deck";
-import { Beat, useCount, usePhase } from "../slide";
+import { Roll } from "../roll";
+import { Beat, usePhase } from "../slide";
 
 export function StreakSlide({ wrapped }: SlideProps) {
   const { streak } = wrapped;
   const phase = usePhase(300, 2300, 4600);
-  const days = useCount(streak.length, phase >= 2, 2000);
   const squares = Math.min(streak.length, 84);
   return (
     <div className="stack center porthole">
@@ -15,7 +15,7 @@ export function StreakSlide({ wrapped }: SlideProps) {
       </Beat>
       <Beat show={phase >= 2}>
         <p className="lead">Longest streak</p>
-        <p className="huge">{num(days)}</p>
+        <Roll className="huge" value={phase >= 2 ? streak.length : 0} seconds={2} />
         <p className="title">{streak.length === 1 ? "day" : "days"} in a row</p>
         <div className="squares" aria-hidden="true">
           {Array.from({ length: squares }, (_, index) => (

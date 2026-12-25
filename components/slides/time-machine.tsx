@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { num } from "@/lib/format";
 import type { YearTotal } from "@/lib/types";
 import type { SlideProps } from "../deck";
-import { Beat, useCount, usePhase, useSlide } from "../slide";
+import { Roll } from "../roll";
+import { Beat, usePhase, useSlide } from "../slide";
 
 /** More years than this will not fit across a phone, so they become a slider. */
 const SEGMENT_LIMIT = 5;
@@ -25,7 +26,6 @@ export function TimeMachine({ wrapped }: SlideProps) {
   const { years } = wrapped;
   const phase = usePhase(200, 1000, 2900);
   const [chosen, setChosen] = useState(0);
-  const value = useCount(years[chosen].total, active && phase >= 3, 1000);
   useEffect(() => { if (!active) setChosen(0); }, [active]);
 
   return (
@@ -36,8 +36,8 @@ export function TimeMachine({ wrapped }: SlideProps) {
       </Beat>
       <Beat show={phase >= 3} className="fill">
         <p className="lead">{chosen === 0 ? "Your first year" : "Your year"}</p>
-        <h2 className="big">{years[chosen].year}</h2>
-        <p className="huge">{num(value)}</p>
+        <Roll as="h2" className="big" value={years[chosen].year} grouped={false} />
+        <Roll className="huge" value={active && phase >= 3 ? years[chosen].total : 0} />
         <p className="lead">contributions</p>
         <p className="note two-lines">{remark(years, chosen)}</p>
         <div className="years">

@@ -56,6 +56,19 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
   .title, .big, .huge, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
 }
 
+/* Rolling numbers. Each digit sits on a wheel and works out its own place from the wheel's turn. */
+@property --at { syntax: "<number>"; inherits: true; initial-value: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.roll.roll { background: none; -webkit-text-fill-color: currentColor; --roll: cubic-bezier(0.22, 1, 0.3, 1); }
+.wheels { display: flex; justify-content: center; }
+.wheel, .comma { position: relative; display: block; height: 1.6em; margin-block: -0.3em; line-height: 1.6; width: 0; opacity: 0; transition: width calc(var(--time) * 0.6) var(--roll), opacity calc(var(--time) * 0.4); }
+.wheel { transition: width calc(var(--time) * 0.6) var(--roll), opacity calc(var(--time) * 0.4), --at var(--time) var(--roll); }
+.wheel[data-on="true"] { width: calc(1ch - 0.03em); opacity: 1; }
+.comma[data-on="true"] { width: 0.27em; opacity: 1; }
+.wheel i, .comma i { position: absolute; inset: 0 -0.08em; display: block; text-align: center; font-style: normal; background: url("/grain.svg") 0 0 / 150px, var(--fill, var(--ink)); background-blend-mode: overlay; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.wheel i { --off: calc(mod(var(--digit) - var(--at) + 5, 10) - 5); transform: translateY(calc(clamp(-1, var(--off), 1) * 0.75em)); opacity: calc(1 - max(var(--off), -1 * var(--off))); }
+@supports not (transform: translateY(calc(mod(1, 2) * 1em))) { .wheel i:not([data-now="true"]) { opacity: 0; } }
+
 /* White fills need dark lettering. */
 .light { color: #111 !important; }
 
