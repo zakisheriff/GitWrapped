@@ -39,29 +39,49 @@ function background(spec: ShareSpec) {
   return studio.canvas;
 }
 
+/** Speckles whatever is already painted, leaving empty pixels empty. */
+function addGrain(context: CanvasRenderingContext2D) {
+  const tile = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
+  const paint = tile.getContext("2d")!;
+  const pixels = paint.createImageData(256, 256);
+  for (let at = 0; at < pixels.data.length; at += 4) {
+    const noise = Math.random() - 0.5;
+    pixels.data.fill(noise > 0 ? 255 : 0, at, at + 3);
+    pixels.data[at + 3] = Math.abs(noise) * 190;
+  }
+  paint.putImageData(pixels, 0, 0);
+  context.save();
+  context.globalCompositeOperation = "source-atop";
+  context.fillStyle = context.createPattern(tile, "repeat")!;
+  context.scale(1.5, 1.5);
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+  context.restore();
+}
+
 export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   await document.fonts.ready;
   const family = getComputedStyle(document.body).fontFamily;
   const wide = (weight: number, size: number) => `${weight} expanded ${size}px ${family}`;
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const context = canvas.getContext("2d")!;
+  const canvas = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
+  const base = canvas.getContext("2d")!;
+  // Type gets its own layer so the grain stays inside the letters.
+  const lettering = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
+  const context = lettering.getContext("2d")!;
 
-  context.fillStyle = "#1c1c1d";
-  context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.drawImage(background(spec), 0, 0, WIDTH, HEIGHT);
+  base.fillStyle = "#1c1c1d";
+  base.fillRect(0, 0, WIDTH, HEIGHT);
+  base.drawImage(background(spec), 0, 0, WIDTH, HEIGHT);
 
   // Keep the type legible wherever the waves happen to be.
   const rows = spec.rows ?? [];
   const blockTop = rows.length ? 470 : 700;
-  const shade = context.createLinearGradient(0, blockTop - 220, 0, 1700);
+  const shade = base.createLinearGradient(0, blockTop - 220, 0, 1700);
   shade.addColorStop(0, "#1c1c1d00");
   shade.addColorStop(0.16, "#1c1c1de8");
   shade.addColorStop(0.84, "#1c1c1de8");
   shade.addColorStop(1, "#1c1c1d00");
-  context.fillStyle = shade;
-  context.fillRect(0, blockTop - 220, WIDTH, 1920 - blockTop);
+  base.fillStyle = shade;
+  base.fillRect(0, blockTop - 220, WIDTH, 1920 - blockTop);
 
   const ink = INK[spec.palette];
   context.fillStyle = ink;
@@ -111,6 +131,9 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   context.textAlign = "center";
   context.font = wide(900, 40);
   context.fillText(`Git Wrapped ${year}`, WIDTH / 2, HEIGHT - 110);
+
+  addGrain(context);
+  base.drawImage(lettering, 0, 0);
 
   // toBlob waits for the page to go idle, which an animated page never does.
   // JPEG also shrinks the film grain from megabytes to kilobytes.
