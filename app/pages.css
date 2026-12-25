@@ -34,6 +34,7 @@
 }
 .landing > *:not(.backdrop), .notice > *:not(.backdrop) { position: relative; }
 /* The shader paints the wordmark into this box. The text stays hidden unless it cannot, so it never flashes on a refresh. */
+main > .star-link.star-link { position: absolute; z-index: 5; top: clamp(20px, 4vw, 40px); right: clamp(20px, 4vw, 40px); }
 .landing h1 { width: min(100%, 60rem); height: clamp(9rem, min(33svh, 44vw), 20rem); margin: 0 0 clamp(1rem, 4svh, 2.5rem); display: grid; place-items: center; font-stretch: 75%; font-weight: 900; font-size: clamp(2.4rem, 9vw, 6rem); line-height: 1; }
 .landing h1 span { opacity: 0; }
 .landing h1[data-plain] span { opacity: 1; }

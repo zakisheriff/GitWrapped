@@ -4,6 +4,7 @@ export const SITE = {
   name: "Git Wrapped by The Atom",
   shortName: "Git Wrapped",
   url: "https://gitwrapped.theatom.lk",
+  repository: "https://github.com/zakisheriff/GitWrapped",
   maker: { name: "The Atom", url: "https://theatom.lk" },
 };
 

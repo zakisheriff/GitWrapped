@@ -8,6 +8,7 @@ import type { Lockup } from "@/lib/gl/wordmark";
 import type { Typed } from "@/lib/retry";
 import { Backdrop } from "./backdrop";
 import { HeroForms } from "./hero-forms";
+import { StarLink } from "./star-link";
 
 type Theme = { name: string; scene: Scene; palette: Palette; lockup: Lockup };
 
@@ -35,6 +36,7 @@ export function Landing({ year, typed }: { year: number; typed: Typed }) {
   return (
     <main className="landing" data-theme-name={name} style={{ "--ink": INK[palette] } as CSSProperties}>
       <Backdrop scene={scene} palette={palette} wordmark={{ year, lockup }} />
+      <StarLink />
       <h1 data-wordmark><span>Git Wrapped</span></h1>
       <HeroForms typed={typed} />
       <GlassSegmented options={THEMES.map((theme) => theme.name)} value={chosen} onChange={choose} aria-label="Theme" className="themes" />

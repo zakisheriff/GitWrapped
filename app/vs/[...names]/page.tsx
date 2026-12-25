@@ -1,5 +1,6 @@
 import { GlassButton, GlassCard } from "@zakisheriff/liquid-glass";
 import type { Metadata } from "next";
+import { StarLink } from "@/components/star-link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { AddRival } from "@/components/add-rival";
@@ -128,6 +129,7 @@ export default async function VersusPage({ params }: Props) {
   return (
     <main className="versus">
       <Backdrop scene="ripple" palette="lime" />
+      <StarLink />
       {logins.length === 2 ? <Pair duel={duel} /> : <Group duel={duel} />}
       <ShareDuel duel={duel} />
       {logins.length < MAX_PLAYERS && <AddRival players={logins} />}
