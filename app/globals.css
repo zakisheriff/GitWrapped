@@ -30,6 +30,10 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 /* As tall as the screen gets, so it holds still while the browser bars shrink and grow. */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
 .backdrop canvas { display: block; width: 100%; height: 100%; }
+/* On phones the waves belong to the pages that scroll, not to the window. Safari cuts anything fixed or sticky off at its bars, but lets the page run under them. */
+@media (max-width: 760px) {
+  .versus > .backdrop, .about > .backdrop, .blog-page:has(> article) > .backdrop { position: absolute; height: 100%; }
+}
 
 /* One family, three voices: wide for headlines, normal for asides, condensed for cards. */
 .title, .big, .huge, .lead, .year-mark, .wide { font-stretch: 125%; text-wrap: balance; }

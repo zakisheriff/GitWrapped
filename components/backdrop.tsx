@@ -82,7 +82,9 @@ export function Backdrop(props: Props) {
     };
     // Resizing wipes the canvas, so it only ever happens right before a new picture is drawn.
     const fit = () => {
-      const scale = shown.wordmark ? Math.min(devicePixelRatio, 1.5) : 1;
+      // Long pages are drawn a little softer, so they cost a phone no more than short ones.
+      const area = Math.max(surface.clientWidth * surface.clientHeight, 1);
+      const scale = shown.wordmark ? Math.min(devicePixelRatio, 1.5) : Math.min(1, Math.sqrt(2_400_000 / area));
       const width = Math.round(surface.clientWidth * scale);
       const height = Math.round(surface.clientHeight * scale);
       if (width === surface.width && height === surface.height) return;
