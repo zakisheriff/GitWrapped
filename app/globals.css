@@ -5,6 +5,7 @@
   --coral: #fb8b7c;
   --lime: #cbf26a;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-font: var(--font-mona), system-ui, sans-serif;
   color-scheme: dark;
 }
 

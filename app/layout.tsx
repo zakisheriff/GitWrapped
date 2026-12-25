@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import "@zakisheriff/liquid-glass/styles.css";
 import "./globals.css";
 import "./pages.css";
 import "./story.css";
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#1c1c1d", viewportFit: "cover" 
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={mona.variable}>
+    <html lang="en" data-theme="dark" className={mona.variable}>
       <body>{children}</body>
     </html>
   );
