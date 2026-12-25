@@ -24,10 +24,10 @@ export const metadata: Metadata = {
   appleWebApp: { title: SITE.shortName, statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#1c1c1d", viewportFit: "cover" };
+export const viewport: Viewport = { viewportFit: "cover" };
 
 /** Safari can paint before the stylesheets arrive. Until they do, show the dark page and nothing else, for 3 seconds at most. */
-const FIRST_PAINT = "html{background:#1c1c1d;color-scheme:dark}body{opacity:0;animation:unveil 0s 3s forwards}@keyframes unveil{to{opacity:1}}";
+const FIRST_PAINT = "html{color-scheme:dark}body{opacity:0;animation:unveil 0s 3s forwards}@keyframes unveil{to{opacity:1}}";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

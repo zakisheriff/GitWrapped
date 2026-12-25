@@ -10,7 +10,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; background: var(--page); }
+/* No page colour. The dark colour scheme alone keeps a refresh from flashing white. */
+html, body { height: 100%; }
 /* Undoes the first-paint cover in the layout. */
 html body { opacity: 1; animation: none; }
 body {
