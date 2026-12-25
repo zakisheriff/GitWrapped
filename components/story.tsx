@@ -1,0 +1,244 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { INK } from "@/lib/gl/palette";
+import { Thermal } from "@/lib/gl/thermal";
+import { shareSpec, type ShareKind } from "@/lib/share";
+import { shareImage, shareOrSave } from "@/lib/share-image";
+import { Soundtrack } from "@/lib/sound";
+import type { Wrapped } from "@/lib/types";
+import { buildDeck } from "./deck";
+import { Back, Down, Mark, Sound } from "./icons";
+import { reducedMotion, SlideContext } from "./slide";
+
+const GLIDE = 720;
+const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+export function Story({ wrapped }: { wrapped: Wrapped }) {
+  const deck = useMemo(() => buildDeck(wrapped), [wrapped]);
+  const [index, setIndex] = useState(0);
+  const [finished, setFinished] = useState<ReadonlySet<number>>(new Set());
+  const [released, setReleased] = useState<ReadonlySet<number>>(new Set());
+  const [sound, setSound] = useState(false);
+  const [sharing, setSharing] = useState<"idle" | "busy" | "failed">("idle");
+
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const position = useRef(0);
+  const glide = useRef({ from: 0, to: 0, started: -Infinity });
+  const drag = useRef<{ x: number; y: number; from: number; at: number; vertical: boolean } | null>(null);
+  const dragged = useRef(false);
+  const soundtrack = useRef<Soundtrack | null>(null);
+  const current = useRef(0);
+
+  const chapter = deck[index];
+  const isFinished = finished.has(index);
+  const isWaiting = Boolean(chapter.waits) && !released.has(index);
+
+  const go = useCallback((to: number) => {
+    const next = Math.min(Math.max(to, 0), deck.length - 1);
+    glide.current = { from: position.current, to: next, started: performance.now() };
+    current.current = next;
+    setIndex(next);
+    setSharing("idle");
+  }, [deck.length]);
+
+  // One loop moves the page and its background together, so they can never drift apart.
+  useEffect(() => {
+    const surface = canvas.current!;
+    const thermal = Thermal.create(surface);
+    const still = reducedMotion();
+    const levels = deck.map(() => 0);
+    let frame = 0;
+    let last = performance.now();
+
+    const resize = () => {
+      const scale = Math.min(devicePixelRatio, 1.5) * (innerWidth > 1400 ? 0.7 : 1);
+      surface.width = Math.round(innerWidth * scale);
+      surface.height = Math.round(innerHeight * scale);
+    };
+    resize();
+    addEventListener("resize", resize);
+
+    const tick = (now: number) => {
+      const elapsed = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (!drag.current?.vertical) {
+        const { from, to, started } = glide.current;
+        const t = still ? 1 : Math.min(Math.max((now - started) / GLIDE, 0), 1);
+        position.current = from + (to - from) * ease(t);
+      }
+      const at = position.current;
+      track.current!.style.transform = `translate3d(0, ${-at * 100}%, 0)`;
+      levels.forEach((level, slide) => {
+        if (slide === current.current) levels[slide] = still ? 1 : level + (1 - level) * (1 - Math.exp(-elapsed * 1.7));
+        else if (Math.abs(slide - at) >= 1) levels[slide] = 0.12;
+      });
+      const top = Math.min(Math.max(Math.floor(at), 0), deck.length - 1);
+      const bottom = Math.min(top + 1, deck.length - 1);
+      thermal?.draw(
+        still ? 24 : (now / 1000) % 3600,
+        { ...deck[top], level: levels[top] },
+        { ...deck[bottom], level: levels[bottom] },
+        Math.min(Math.max(at - top, 0), 1),
+      );
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("resize", resize);
+      thermal?.dispose();
+    };
+  }, [deck]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.target as HTMLElement).closest("input")) return;
+      const onControl = (event.target as HTMLElement).closest("button, a");
+      if (["ArrowDown", "PageDown"].includes(event.key) || (event.key === " " && !onControl)) {
+        event.preventDefault();
+        go(current.current + 1);
+      } else if (["ArrowUp", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        go(current.current - 1);
+      }
+    };
+    let quietUntil = 0;
+    const onWheel = (event: WheelEvent) => {
+      const now = performance.now();
+      const busy = now < quietUntil;
+      // Trackpads keep sending momentum. Wait for it to settle before turning another page.
+      if (busy) {
+        quietUntil = Math.max(quietUntil, now + 90);
+        return;
+      }
+      if (Math.abs(event.deltaY) < 12 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      quietUntil = now + GLIDE;
+      go(current.current + Math.sign(event.deltaY));
+    };
+    addEventListener("keydown", onKey);
+    addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("wheel", onWheel);
+    };
+  }, [go]);
+
+  useEffect(() => () => soundtrack.current?.dispose(), []);
+
+  const onPointerDown = (event: PointerEvent) => {
+    dragged.current = false;
+    if (event.button !== 0 || (event.target as HTMLElement).closest("input")) return;
+    drag.current = { x: event.clientX, y: event.clientY, from: position.current, at: performance.now(), vertical: false };
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const start = drag.current;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!start.vertical) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) drag.current = null;
+      if (Math.abs(dy) < 10 || Math.abs(dy) <= Math.abs(dx)) return;
+      start.vertical = true;
+      dragged.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    const reach = start.from - dy / innerHeight;
+    const bound = Math.min(Math.max(reach, 0), deck.length - 1);
+    position.current = bound + Math.max(Math.min((reach - bound) * 0.25, 0.1), -0.1);
+  };
+  const onPointerEnd = (event: PointerEvent) => {
+    const start = drag.current;
+    drag.current = null;
+    if (!start?.vertical) return;
+    const moved = (start.y - event.clientY) / innerHeight;
+    const quick = performance.now() - start.at < 350 && Math.abs(moved) > 0.04;
+    go(Math.round(start.from) + (Math.abs(moved) > 0.18 || quick ? Math.sign(moved) : 0));
+  };
+
+  const toggleSound = () => {
+    soundtrack.current ??= new Soundtrack();
+    if (sound) soundtrack.current.stop();
+    else void soundtrack.current.start();
+    setSound(!sound);
+  };
+
+  const share = useCallback(async (kind: ShareKind) => {
+    setSharing("busy");
+    try {
+      const blob = await shareImage(shareSpec(kind, wrapped), wrapped.year);
+      await shareOrSave(blob, `git-wrapped-${wrapped.year}-${wrapped.login}-${kind}.png`);
+      setSharing("idle");
+    } catch {
+      setSharing("failed");
+    }
+  }, [wrapped]);
+
+  const release = useCallback(() => {
+    setReleased((before) => (before.has(current.current) ? before : new Set(before).add(current.current)));
+  }, []);
+
+  return (
+    <main
+      className="story"
+      style={{ "--ink": INK[chapter.palette] } as CSSProperties}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onClickCapture={(event) => {
+        if (dragged.current) event.stopPropagation();
+      }}
+    >
+      <canvas ref={canvas} className="backdrop" aria-hidden="true" />
+      <div ref={track} className="track">
+        {deck.map((slide, at) =>
+          Math.abs(at - index) > 1 ? null : (
+            <section
+              key={slide.id}
+              className="chapter"
+              style={{ top: `${at * 100}%`, "--ink": INK[slide.palette] } as CSSProperties}
+              inert={at !== index}
+              aria-label={slide.label}
+            >
+              <SlideContext value={{ active: at === index, release }}>
+                <slide.Component wrapped={wrapped} share={share} />
+              </SlideContext>
+            </section>
+          ),
+        )}
+      </div>
+
+      <header className="story-top">
+        <Link href="/" className="round" aria-label="Leave the story"><Back /></Link>
+        <span className="mark"><Mark /></span>
+        <button className="round" onClick={toggleSound} aria-pressed={sound} aria-label="Music"><Sound on={sound} /></button>
+      </header>
+
+      <footer className="story-bottom">
+        {!isFinished && !isWaiting && (
+          <div className="progress" key={index}>
+            <i
+              style={{ animationDuration: `${chapter.ms}ms` }}
+              onAnimationEnd={() => setFinished((before) => new Set(before).add(index))}
+            />
+          </div>
+        )}
+        {isFinished && (
+          <>
+            {index < deck.length - 1 && (
+              <button className="next" onClick={() => go(index + 1)}><span>Next</span><i><Down /></i></button>
+            )}
+            {chapter.share && (
+              <button className="pill" disabled={sharing === "busy"} onClick={() => share(chapter.share!)}>
+                {sharing === "busy" ? "Drawing your card…" : sharing === "failed" ? "That failed. Try again" : "Share this story"}
+              </button>
+            )}
+          </>
+        )}
+      </footer>
+    </main>
+  );
+}
