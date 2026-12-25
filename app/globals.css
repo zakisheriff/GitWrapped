@@ -38,6 +38,24 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 .note strong { font-weight: 800; }
 .year-mark { font-size: clamp(5rem, 24vw, 11rem); font-weight: 900; line-height: 1; letter-spacing: -0.07em; font-style: italic; transform: skewX(-8deg); }
 
+/* Film grain inside the letters, to match the waves behind them. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  h1, .title, .big, .huge, .lead, .year-mark, .title strong {
+    background: url("/grain.svg") 0 0 / 165px, var(--fill, var(--ink));
+    background-blend-mode: overlay;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* The fill stops at the box, so leave room for descenders and slanted edges. */
+    padding: 0.06em 0.08em 0.16em;
+    margin: -0.06em -0.08em -0.16em;
+  }
+  .title strong { --fill: #fff; }
+}
+@media (forced-colors: active) {
+  h1, .title, .big, .huge, .lead, .year-mark, .title strong { background: none; -webkit-text-fill-color: currentColor; }
+}
+
 /* White fills need dark lettering. */
 .light { color: #111 !important; }
 

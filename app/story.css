@@ -28,8 +28,8 @@
 @keyframes nudge { 0%, 60%, 100% { transform: none; } 80% { transform: translateY(4px); } }
 
 /* Tally */
-.huge { transition: text-shadow 0.8s; }
-.huge[data-landed="true"] { text-shadow: 0 0 28px color-mix(in srgb, var(--ink) 55%, transparent); }
+.huge { transition: filter 0.8s; }
+.huge[data-landed="true"] { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--ink) 50%, transparent)); }
 
 /* Guess */
 .answers { width: 100%; display: grid; gap: 10px; margin-top: 0.4rem; }
