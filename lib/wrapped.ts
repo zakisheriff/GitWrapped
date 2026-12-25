@@ -9,6 +9,6 @@ export const isLogin = (value: string) => /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38
 export async function loadWrapped(login: string) {
   const year = wrappedYear();
   const today = new Date().toISOString().slice(0, 10);
-  const raw = login === "demo" ? demoYear(year) : await fetchYear(login.toLowerCase(), year);
+  const raw = login === "demo" ? demoYear(year, today) : await fetchYear(login.toLowerCase(), year);
   return buildWrapped(raw, today);
 }

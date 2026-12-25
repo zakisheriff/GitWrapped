@@ -23,7 +23,7 @@ const REPOS: Array<[string, string, string, number, number]> = [
   ["kernel-notes", "Reading, slowly.", "C", 18, 12],
 ];
 
-export function demoYear(year: number): RawYear {
+export function demoYear(year: number, today = `${year}-12-31`): RawYear {
   const random = seeded(2026);
   const days: Day[] = [];
   const cursor = new Date(Date.UTC(year, 0, 1));
@@ -39,12 +39,17 @@ export function demoYear(year: number): RawYear {
   days[270].count = 47;
 
   const firstDay = days.find(({ count }) => count > 0)!.date;
-  const repos: Repo[] = REPOS.map(([name, description, language, commits, stars], index) => ({
+  // Commits, pull requests, reviews and issues have to add up to the total.
+  const total = days.reduce((sum, { date, count }) => sum + (date <= today ? count : 0), 0);
+  const [pullRequests, issues, reviews] = [0.08, 0.03, 0.05].map((share) => Math.round(total * share));
+  const commits = total - pullRequests - issues - reviews;
+  const weight = REPOS.reduce((sum, repo) => sum + repo[3], 0);
+  const repos: Repo[] = REPOS.map(([name, description, language, share, stars], index) => ({
     owner: "demo",
     name,
     description,
     language,
-    commits,
+    commits: Math.round((share / weight) * commits),
     stars,
     firstCommit: index === 3 ? firstDay : days[12 + index * 23].date,
   }));
@@ -55,10 +60,10 @@ export function demoYear(year: number): RawYear {
     createdAt: `${year - 5}-03-14T09:26:53Z`,
     year,
     days,
-    commits: repos.reduce((sum, repo) => sum + repo.commits, 0),
-    pullRequests: 118,
-    issues: 42,
-    reviews: 73,
+    commits,
+    pullRequests,
+    issues,
+    reviews,
     repos,
     repoCount: repos.length,
     years: [

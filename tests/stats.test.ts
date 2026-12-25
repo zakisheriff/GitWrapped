@@ -38,6 +38,10 @@ describe("buildWrapped", () => {
     expect(sum(wrapped.weekdays)).toBe(wrapped.total);
     expect(wrapped.years.at(-1)!.total).toBe(wrapped.total);
   });
+  it("keeps the demo honest: contribution types add up to the total", () => {
+    const { total, commits, pullRequests, issues, reviews } = buildWrapped(demoYear(2026, "2026-08-01"), "2026-08-01");
+    expect(commits + pullRequests + issues + reviews).toBe(total);
+  });
   it("survives an empty year", () => {
     const wrapped = buildWrapped({ ...demoYear(2026), days: [], repos: [], repoCount: 0, years: [] }, "2026-12-31");
     expect(wrapped.total).toBe(0);
