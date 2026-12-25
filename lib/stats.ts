@@ -55,6 +55,7 @@ export function buildWrapped(raw: RawYear, today: string): Wrapped {
   return {
     login: raw.login,
     name: raw.name?.trim().split(/\s+/)[0] || raw.login,
+    avatar: raw.avatar,
     year: raw.year,
     days,
     total,

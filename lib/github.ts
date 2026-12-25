@@ -14,7 +14,7 @@ export class GitHubError extends Error {
 
 export const USER_QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
-    login name createdAt
+    login name createdAt avatarUrl(size: 240)
     contributionsCollection(from: $from, to: $to) {
       contributionYears
       totalCommitContributions
@@ -84,4 +84,4 @@ async function loadYear(login: string, year: number): Promise<RawYear> {
 }
 
 /** An hour is fresh enough for a year in review, and kind to the rate limit. */
-export const fetchYear = unstable_cache(loadYear, ["github-year"], { revalidate: 3600 });
+export const fetchYear = unstable_cache(loadYear, ["github-year-2"], { revalidate: 3600 });

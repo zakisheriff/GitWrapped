@@ -17,6 +17,7 @@ export type YearTotal = { year: number; total: number };
 export type RawYear = {
   login: string;
   name: string | null;
+  avatar: string | null;
   createdAt: string;
   year: number;
   days: Day[];
@@ -40,6 +41,7 @@ export type Streak = { length: number; start: string; end: string };
 export type Wrapped = {
   login: string;
   name: string;
+  avatar: string | null;
   year: number;
   days: Day[];
   total: number;

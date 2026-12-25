@@ -4,6 +4,7 @@ export type UserResponse = {
   user: {
     login: string;
     name: string | null;
+    avatarUrl: string;
     createdAt: string;
     contributionsCollection: {
       contributionYears: number[];
@@ -53,6 +54,7 @@ export function parseUser({ user }: UserResponse, year: number, years: YearTotal
   return {
     login: user.login,
     name: user.name,
+    avatar: user.avatarUrl,
     createdAt: user.createdAt,
     year,
     days: source.contributionCalendar.weeks.flatMap(({ contributionDays }) =>

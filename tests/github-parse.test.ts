@@ -8,7 +8,7 @@ const entry = (name: string, isPrivate: boolean) => ({
 
 const response: UserResponse = {
   user: {
-    login: "a", name: null, createdAt: "2020-01-01T00:00:00Z",
+    login: "a", name: null, avatarUrl: "https://example.com/a.png", createdAt: "2020-01-01T00:00:00Z",
     contributionsCollection: {
       contributionYears: [2026],
       totalCommitContributions: 8, totalPullRequestContributions: 0, totalIssueContributions: 0,

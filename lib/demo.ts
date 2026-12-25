@@ -57,6 +57,7 @@ export function demoYear(year: number, today = `${year}-12-31`): RawYear {
   return {
     login: "demo",
     name: "Robin",
+    avatar: null,
     createdAt: `${year - 5}-03-14T09:26:53Z`,
     year,
     days,

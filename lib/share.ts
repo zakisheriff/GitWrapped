@@ -11,6 +11,8 @@ export type ShareSpec = {
   eyebrow: string;
   headline: string;
   note: string;
+  /** Whose picture goes on top, on cards about the whole year. */
+  face?: { login: string; avatar: string | null };
   rows?: Array<[string, string]>;
 };
 
@@ -19,7 +21,7 @@ export function shareSpec(kind: ShareKind, w: Wrapped): ShareSpec {
   switch (kind) {
     case "summary":
       return {
-        scene: "arcs", palette: "coral", eyebrow: `@${w.login}`, headline: num(w.total), note: "contributions",
+        scene: "arcs", palette: "coral", eyebrow: `@${w.login}`, headline: num(w.total), note: "contributions", face: w,
         rows: [
           ["Longest streak", plural(w.streak.length, "day")],
           ["Top language", w.languages[0]?.name ?? "A mystery"],

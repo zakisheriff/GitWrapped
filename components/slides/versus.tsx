@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Avatar } from "../avatar";
 import type { SlideProps } from "../deck";
 import { Spectrum } from "../spectrum";
 import { Swap } from "../swap";
@@ -15,6 +16,7 @@ export function Versus({ wrapped }: SlideProps) {
   };
   return (
     <div className="center">
+      <Avatar login={wrapped.login} src={wrapped.avatar} className="large" />
       <h2 className="title">Settle it with @friend</h2>
       <form className="ask" onSubmit={compare}>
         <HandleInput value={rival} onChange={setRival} placeholder="@friend" label="Your friend’s GitHub handle" />
