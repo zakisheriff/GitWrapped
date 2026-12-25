@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { num } from "@/lib/format";
+import type { YearTotal } from "@/lib/types";
+import type { SlideProps } from "../deck";
+import { Beat, useCount, usePhase, useSlide } from "../slide";
+
+function remark(years: YearTotal[], index: number) {
+  const { total } = years[index];
+  const totals = years.map((entry) => entry.total);
+  if (index === 0) return "Where it all started. Everyone’s first graph looks like this.";
+  if (total === Math.max(...totals)) return "Your loudest year on record.";
+  if (total === 0) return "Not a single square. We respect it.";
+  if (total === Math.min(...totals)) return "Your quietest year. Hopefully a good one.";
+  const before = totals[index - 1];
+  if (total > before) return `${num(total - before)} more than the year before. Momentum.`;
+  return `${num(before - total)} fewer than the year before. Rest counts too.`;
+}
+
+export function TimeMachine({ wrapped }: SlideProps) {
+  const { active } = useSlide();
+  const { years } = wrapped;
+  const phase = usePhase(200, 1000, 2900);
+  const [chosen, setChosen] = useState(0);
+  const value = useCount(years[chosen].total, active && phase >= 3, 1000);
+  useEffect(() => { if (!active) setChosen(0); }, [active]);
+
+  return (
+    <div className="stack center">
+      <Beat show={phase >= 1 && phase < 3}>
+        <h2 className="title">One more thing</h2>
+        <Beat show={phase >= 2}><p className="note">We found your old contribution graphs. Next stop, {years[0].year}.</p></Beat>
+      </Beat>
+      <Beat show={phase >= 3} className="fill">
+        <p className="lead">{chosen === 0 ? "Your first year" : "Your year"}</p>
+        <h2 className="big">{years[chosen].year}</h2>
+        <p className="huge">{num(value)}</p>
+        <p className="lead">contributions</p>
+        <p className="note two-lines">{remark(years, chosen)}</p>
+        <div className="years" role="group" aria-label="Choose a year">
+          {years.map(({ year }, index) => (
+            <button key={year} aria-pressed={index === chosen} onClick={() => setChosen(index)}>{year}</button>
+          ))}
+        </div>
+      </Beat>
+    </div>
+  );
+}
