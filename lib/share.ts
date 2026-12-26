@@ -1,7 +1,7 @@
 import { longDate, num, percent, plural } from "./format";
 import type { Palette } from "./gl/palette";
 import type { Scene } from "./gl/thermal";
-import type { Wrapped } from "./types";
+import type { StatusId, Wrapped } from "./types";
 
 export type ShareKind = "summary" | "total" | "languages" | "status" | "peak" | "streak" | "repos" | "years";
 
@@ -13,6 +13,8 @@ export type ShareSpec = {
   note: string;
   /** Whose picture goes on top, on cards about the whole year. */
   face?: { login: string; avatar: string | null };
+  /** The chrome keepsake above the commit status, the same as in the story. */
+  charm?: StatusId;
   rows?: Array<[string, string]>;
 };
 
@@ -46,7 +48,7 @@ export function shareSpec(kind: ShareKind, w: Wrapped): ShareSpec {
     case "status":
       return {
         scene: "glow", palette: "violet", eyebrow: "My commit status", headline: w.status.title,
-        note: w.status.line.replace(/\*\*/g, ""),
+        note: w.status.line.replace(/\*\*/g, ""), charm: w.status.id,
       };
     case "peak":
       return {

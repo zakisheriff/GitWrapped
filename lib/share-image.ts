@@ -1,8 +1,10 @@
+import { createCharm } from "./gl/charm";
 import { INK } from "./gl/palette";
 import { Thermal } from "./gl/thermal";
 import { shortNum } from "./format";
 import { SITE } from "./site";
 import type { ShareSpec } from "./share";
+import type { StatusId } from "./types";
 import { standings, type Duel } from "./versus";
 
 const WIDTH = 1080;
@@ -59,6 +61,19 @@ function addGrain(context: CanvasRenderingContext2D) {
   context.scale(1.5, 1.5);
   context.fillRect(0, 0, WIDTH, HEIGHT);
   context.restore();
+}
+
+let keepsake: { canvas: HTMLCanvasElement; status: StatusId; charm: ReturnType<typeof createCharm> } | null = null;
+
+/** The keepsake, turned the way the story shows it to people who prefer less motion. Browsers only allow a few of these canvases, so it is kept. */
+function drawCharm(context: CanvasRenderingContext2D, status: StatusId, y: number, size: number) {
+  if (keepsake?.status !== status) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
+    keepsake = { canvas, status, charm: createCharm(canvas, status) };
+  }
+  if (!keepsake.charm) return;
+  keepsake.charm.draw(1);
+  context.drawImage(keepsake.canvas, (WIDTH - size) / 2, y - size / 2);
 }
 
 type Face = { login: string; avatar: string | null };
@@ -130,7 +145,7 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
 
   // Keep the type legible wherever the waves happen to be.
   const rows = spec.rows ?? [];
-  const blockTop = rows.length ? 470 : 700;
+  const blockTop = rows.length ? 470 : spec.charm ? 1010 : 700;
   const shade = base.createLinearGradient(0, blockTop - 220, 0, 1700);
   shade.addColorStop(0, "#1c1c1d00");
   shade.addColorStop(0.16, "#1c1c1de8");
@@ -138,6 +153,7 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   shade.addColorStop(1, "#1c1c1d00");
   base.fillStyle = shade;
   base.fillRect(0, blockTop - 220, WIDTH, 1920 - blockTop);
+  if (spec.charm) drawCharm(base, spec.charm, 560, 760);
 
   const ink = INK[spec.palette];
   context.fillStyle = ink;
