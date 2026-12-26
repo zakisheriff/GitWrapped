@@ -10,13 +10,14 @@ import { HomeButton } from "@/components/home-button";
 import { Cross } from "@/components/icons";
 import { Notice } from "@/components/notice";
 import { ShareDuel } from "@/components/share-duel";
-import { num } from "@/lib/format";
+import { shortNum } from "@/lib/format";
 import { GitHubError, type GitHubErrorKind } from "@/lib/github";
 import { readable, withoutLink } from "@/lib/retry";
 import { pageMetadata, SITE } from "@/lib/site";
-import type { Wrapped } from "@/lib/types";
-import { buildDuel, MAX_PLAYERS, standings, versusPath, type Duel } from "@/lib/versus";
-import { isLogin, loadWrapped } from "@/lib/wrapped";
+import { fetchStars } from "@/lib/stars";
+import { buildDuel, MAX_PLAYERS, standings, versusPath, type Contender, type Duel } from "@/lib/versus";
+import { DEMO_LOGIN, isLogin, loadWrapped } from "@/lib/wrapped";
+import { wrappedYear } from "@/lib/year";
 
 type Props = { params: Promise<{ names: string[] }> };
 
@@ -29,12 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({ title: `${all.join(" vs ")} | ${SITE.name}`, description: `${all.join(", ")} compared: commits, streaks, active days, stars and more.`, path: versusPath(names), index: false });
 }
 
-async function look(login: string): Promise<Wrapped | GitHubErrorKind> {
+async function look(login: string): Promise<Contender | GitHubErrorKind> {
   if (!isLogin(login)) return "not-found";
-  return loadWrapped(login).catch((error: unknown) => {
+  try {
+    const stars = fetchStars(login === "demo" ? DEMO_LOGIN : login, wrappedYear());
+    return { ...(await loadWrapped(login)), stars: await stars };
+  } catch (error) {
     if (error instanceof GitHubError) return error.kind;
     throw error;
-  });
+  }
 }
 
 const Remove = ({ duel, login }: { duel: Duel; login: string }) => {
@@ -71,9 +75,9 @@ function Pair({ duel }: { duel: Duel }) {
         <tbody role="rowgroup">
           {rounds.map(({ label, values: [one, two], winner: won }) => (
             <tr key={label} role="row" style={{ "--share": one + two ? one / (one + two) : 0.5 } as CSSProperties}>
-              <td role="cell" data-won={won === 0}>{num(one)}</td>
+              <td role="cell" data-won={won === 0}>{shortNum(one)}</td>
               <th role="rowheader">{label}</th>
-              <td role="cell" data-won={won === 1}>{num(two)}</td>
+              <td role="cell" data-won={won === 1}>{shortNum(two)}</td>
             </tr>
           ))}
         </tbody>
@@ -107,7 +111,7 @@ function Group({ duel }: { duel: Duel }) {
         {duel.rounds.map(({ label, values, winner }) => (
           <li key={label}>
             <h2>{label}</h2>
-            <p>{order.map(({ login, at }) => <span key={login} data-won={winner === at}><span className="sr-only">@{login} </span>{num(values[at])}</span>)}</p>
+            <p>{order.map(({ login, at }) => <span key={login} data-won={winner === at}><span className="sr-only">@{login} </span>{shortNum(values[at])}</span>)}</p>
             <div aria-hidden="true">
               {order.map(({ login, at }) => (values[at] > 0 || values.every((value) => !value)) && <i key={login} data-won={winner === at} style={{ "--part": values[at] || 1 } as CSSProperties} />)}
             </div>

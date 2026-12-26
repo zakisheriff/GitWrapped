@@ -1,3 +1,4 @@
+import type { Stars } from "./star-count";
 import type { Wrapped } from "./types";
 
 /** Enough for a team, and still readable on a phone. */
@@ -24,9 +25,13 @@ function best(values: number[]) {
   return values.lastIndexOf(top) === at ? at : null;
 }
 
+/** Stars come from another part of GitHub, so they can be missing when the rest is there. */
+export type Contender = Wrapped & { stars: Stars | null };
+
 /** Everyone plays every round. A tie at the top counts for nobody. */
-export function buildDuel(everyone: Wrapped[]): Duel {
-  const count = (label: string, read: (one: Wrapped) => number): Round => {
+export function buildDuel(everyone: Contender[]): Duel {
+  const { year } = everyone[0];
+  const count = (label: string, read: (one: Contender) => number): Round => {
     const values = everyone.map(read);
     return { label, values, winner: best(values) };
   };
@@ -36,13 +41,18 @@ export function buildDuel(everyone: Wrapped[]): Duel {
     count("Longest streak", (one) => one.streak.length),
     count("Active days", (one) => one.activeDays),
     count("Best day", (one) => one.peakDay.count),
-    count("Stars", (one) => one.stars),
+    count("Pull requests", (one) => one.pullRequests),
+    count("Languages", (one) => one.languages.length),
+    // Without everyone's stars the rounds would be unfair, so nobody plays them.
+    ...(everyone.every(({ stars }) => stars) ? [
+      count(`Stars in ${year}`, (one) => one.stars!.thisYear),
+      count("Overall stars", (one) => one.stars!.overall),
+    ] : []),
   ];
   const players = everyone.map(({ login, avatar }, at) => ({
     login, avatar, score: rounds.filter(({ winner }) => winner === at).length,
   }));
   const winner = best(players.map(({ score }) => score));
-  const { year } = everyone[0];
   return { year, players, winner, headline: winner === null ? "It’s a draw. Merge already" : `@${players[winner].login} takes ${year}`, rounds };
 }
 

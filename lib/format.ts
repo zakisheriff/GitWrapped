@@ -8,6 +8,9 @@ export const monthName = (index: number) => MONTHS[index];
 
 export const num = (value: number) => value.toLocaleString("en-US");
 
+/** Past a million the full number no longer fits beside the others. */
+export const shortNum = (value: number) => value < 1_000_000 ? num(value) : value.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
+
 export const plural = (value: number, one: string, many = `${one}s`) =>
   `${num(value)} ${value === 1 ? one : many}`;
 

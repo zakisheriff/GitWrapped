@@ -1,6 +1,6 @@
 import { INK } from "./gl/palette";
 import { Thermal } from "./gl/thermal";
-import { num } from "./format";
+import { shortNum } from "./format";
 import { SITE } from "./site";
 import type { ShareSpec } from "./share";
 import { standings, type Duel } from "./versus";
@@ -255,7 +255,7 @@ async function groupImage(duel: Duel): Promise<Blob> {
       const won = winner === at;
       context.fillStyle = won ? ink : quiet;
       context.font = wide(won ? 900 : 700, order.length > 4 ? 28 : 36);
-      context.fillText(num(values[at]), centre(place), top + height / 2 + 30);
+      context.fillText(shortNum(values[at]), centre(place), top + height / 2 + 30);
     });
   });
   return finish(duel.year);
@@ -328,14 +328,14 @@ export async function duelImage(duel: Duel): Promise<Blob> {
     context.fillRect(MARGIN, y, inner, 2);
     context.textAlign = "center";
     context.fillStyle = "#fff";
-    context.font = `500 40px ${family}`;
-    context.fillText(label, middle, y + height / 2 + 15);
+    context.font = `500 34px ${family}`;
+    context.fillText(label, middle, y + height / 2 + 12);
     values.forEach((value, side) => {
       const won = took === side;
       context.textAlign = side ? "right" : "left";
       context.fillStyle = won ? ink : quiet;
-      context.font = wide(won ? 900 : 700, 54);
-      context.fillText(num(value), side ? WIDTH - MARGIN : MARGIN, y + height / 2 + 19);
+      context.font = wide(won ? 900 : 700, 42);
+      context.fillText(shortNum(value), side ? WIDTH - MARGIN : MARGIN, y + height / 2 + 15);
     });
   });
   return finish(year);

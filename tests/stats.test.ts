@@ -42,10 +42,6 @@ describe("buildWrapped", () => {
     const { total, commits, pullRequests, issues, reviews } = buildWrapped(demoYear(2026, "2026-08-01"), "2026-08-01");
     expect(commits + pullRequests + issues + reviews).toBe(total);
   });
-  it("only counts stars on repos you own", () => {
-    const repos = [{ ...repo("mine", 1, null), owner: "Demo", stars: 5 }, { ...repo("theirs", 9, null), stars: 900 }];
-    expect(buildWrapped({ ...demoYear(2026), repos }, "2026-12-31").stars).toBe(5);
-  });
   it("survives an empty year", () => {
     const wrapped = buildWrapped({ ...demoYear(2026), days: [], repos: [], repoCount: 0, years: [] }, "2026-12-31");
     expect(wrapped.total).toBe(0);

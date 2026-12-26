@@ -68,9 +68,6 @@ export function buildWrapped(raw: RawYear, today: string): Wrapped {
     hidden: raw.hidden,
     repos,
     repoCount: raw.repoCount,
-    stars: repos
-      .filter(({ owner }) => owner.toLowerCase() === raw.login.toLowerCase())
-      .reduce((sum, repo) => sum + repo.stars, 0),
     languages: rankLanguages(repos),
     streak: longestStreak(days),
     peakDay,
