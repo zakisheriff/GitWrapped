@@ -37,9 +37,10 @@ async function look(login: string): Promise<Wrapped | GitHubErrorKind> {
   });
 }
 
-const Remove = ({ duel, login }: { duel: Duel; login: string }) => (
-  <a href={withoutLink(duel.players.map((player) => player.login), login)} className="remove" aria-label={`Remove @${login}`}>{duel.players.length > 4 ? <Cross /> : "Remove"}</a>
-);
+const Remove = ({ duel, login }: { duel: Duel; login: string }) => {
+  const props = { href: withoutLink(duel.players.map((player) => player.login), login), variant: "clear", size: "sm", className: "remove", "aria-label": `Remove @${login}` } as const;
+  return duel.players.length > 4 ? <GlassButton {...props} icon={<Cross />} /> : <GlassButton {...props}>Remove</GlassButton>;
+};
 
 /** Two people, side by side, with a bar showing how they split each total. */
 function Pair({ duel }: { duel: Duel }) {
