@@ -36,10 +36,7 @@ export function buildDuel(everyone: Wrapped[]): Duel {
     count("Longest streak", (one) => one.streak.length),
     count("Active days", (one) => one.activeDays),
     count("Best day", (one) => one.peakDay.count),
-    count("Pull requests", (one) => one.pullRequests),
-    count("Reviews", (one) => one.reviews),
     count("Stars", (one) => one.stars),
-    count("Languages", (one) => one.languages.length),
   ];
   const players = everyone.map(({ login, avatar }, at) => ({
     login, avatar, score: rounds.filter(({ winner }) => winner === at).length,

@@ -134,7 +134,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "What gets compared",
         paragraphs: [
-          "Visiting `/vs/left/right` fetches both profiles concurrently on the server and lines them up in a clean lime-tinted comparison table: total contributions, commits, pull requests, reviews, active days, and longest streak.",
+          "Visiting `/vs/left/right` fetches both profiles concurrently on the server and lines them up in a clean lime-tinted comparison table: contributions, commits, longest streak, active days, best day, and stars.",
           "The higher number in each row lights up in bold lime, turning a friendly rivalry between teammates or friends into an instant conversation starter.",
         ],
       },

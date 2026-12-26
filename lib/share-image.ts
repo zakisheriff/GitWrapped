@@ -250,12 +250,12 @@ async function groupImage(duel: Duel): Promise<Blob> {
     context.fillRect(side, top, WIDTH - side * 2, 2);
     context.fillStyle = "#fff";
     context.font = `500 27px ${family}`;
-    context.fillText(label, middle, top + 34);
+    context.fillText(label, middle, top + height / 2 - 18);
     order.forEach(({ at }, place) => {
       const won = winner === at;
       context.fillStyle = won ? ink : quiet;
       context.font = wide(won ? 900 : 700, order.length > 4 ? 28 : 36);
-      context.fillText(num(values[at]), centre(place), top + 74);
+      context.fillText(num(values[at]), centre(place), top + height / 2 + 30);
     });
   });
   return finish(duel.year);
@@ -321,20 +321,21 @@ export async function duelImage(duel: Duel): Promise<Blob> {
   context.font = `600 38px ${family}`;
   context.fillText("rounds won", middle, 950);
 
+  const height = 702 / rounds.length;
   rounds.forEach(({ label, values, winner: took }, index) => {
-    const y = 1010 + index * 78;
+    const y = 1010 + index * height;
     context.fillStyle = "#ffffff2e";
     context.fillRect(MARGIN, y, inner, 2);
     context.textAlign = "center";
     context.fillStyle = "#fff";
-    context.font = `500 34px ${family}`;
-    context.fillText(label, middle, y + 52);
+    context.font = `500 40px ${family}`;
+    context.fillText(label, middle, y + height / 2 + 15);
     values.forEach((value, side) => {
       const won = took === side;
       context.textAlign = side ? "right" : "left";
       context.fillStyle = won ? ink : quiet;
-      context.font = wide(won ? 900 : 700, 42);
-      context.fillText(num(value), side ? WIDTH - MARGIN : MARGIN, y + 54);
+      context.font = wide(won ? 900 : 700, 54);
+      context.fillText(num(value), side ? WIDTH - MARGIN : MARGIN, y + height / 2 + 19);
     });
   });
   return finish(year);

@@ -6,7 +6,7 @@ import { buildDuel, standings, versusPath } from "@/lib/versus";
 const one = { ...buildWrapped(demoYear(2026), "2026-12-31"), login: "one" };
 
 it("scores rounds won and leaves ties out", () => {
-  const two = { ...one, login: "two", total: 0, commits: 0, pullRequests: one.pullRequests + 1 };
+  const two = { ...one, login: "two", total: 0, commits: 0, stars: one.stars + 1 };
   const duel = buildDuel([one, two]);
   expect(duel.players.map(({ score }) => score)).toEqual([2, 1]);
   expect(duel.winner).toBe(0);
@@ -20,8 +20,8 @@ it("calls a draw when nobody is ahead", () => {
 
 it("ranks a whole group, with ties sharing a place", () => {
   const two = { ...one, login: "two", total: one.total + 1, commits: one.commits + 1 };
-  const three = { ...one, login: "three", reviews: one.reviews + 1 };
-  const four = { ...one, login: "four", pullRequests: one.pullRequests + 1 };
+  const three = { ...one, login: "three", stars: one.stars + 1 };
+  const four = { ...one, login: "four", activeDays: one.activeDays + 1 };
   const duel = buildDuel([one, three, four, two]);
   expect(duel.winner).toBe(3);
   expect(standings(duel).map(({ login, place }) => [login, place])).toEqual([["two", 1], ["three", 2], ["four", 2], ["one", 4]]);
