@@ -56,7 +56,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1rem;
-  background: #1c1c1db8;
+  background: #000000b8;
   transition: transform 0.35s var(--out);
 }
 
@@ -97,7 +97,7 @@
 }
 
 .blog-article-card {
-  background: #1c1c1dcc;
+  background: #000000cc;
   display: grid;
   gap: 1.8rem;
 }
@@ -172,7 +172,7 @@
 
 .blog-pager-card {
   width: 100%;
-  background: #1c1c1db8;
+  background: #000000b8;
   display: grid;
   gap: 0.35rem;
   text-align: left;

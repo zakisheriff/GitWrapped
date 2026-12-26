@@ -11,7 +11,7 @@ export const INK: Record<Palette, string> = {
 /** Heat ramps shared by both shaders: 0 is the page, 1 is the hottest core. */
 export const RAMP_GLSL = `
 vec3 ramp5(float t, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e){
-  vec3 base = vec3(.108,.108,.112);
+  vec3 base = vec3(0.);
   t = clamp(t, 0., 1.) * 5.;
   vec3 r = mix(base, a, smoothstep(0., 1., t));
   r = mix(r, b, smoothstep(1., 2., t));

@@ -119,7 +119,7 @@ async function startCard(spec: Pick<ShareSpec, "scene" | "palette">) {
   const base = canvas.getContext("2d")!;
   const lettering = Object.assign(document.createElement("canvas"), { width: WIDTH, height: HEIGHT });
   const context = lettering.getContext("2d")!;
-  base.fillStyle = "#1c1c1d";
+  base.fillStyle = "#000000";
   base.fillRect(0, 0, WIDTH, HEIGHT);
   base.drawImage(background(spec), 0, 0, WIDTH, HEIGHT);
 
@@ -147,10 +147,10 @@ export async function shareImage(spec: ShareSpec, year: number): Promise<Blob> {
   const rows = spec.rows ?? [];
   const blockTop = rows.length ? 470 : spec.charm ? 1010 : 700;
   const shade = base.createLinearGradient(0, blockTop - 220, 0, 1700);
-  shade.addColorStop(0, "#1c1c1d00");
-  shade.addColorStop(0.16, "#1c1c1de8");
-  shade.addColorStop(0.84, "#1c1c1de8");
-  shade.addColorStop(1, "#1c1c1d00");
+  shade.addColorStop(0, "#00000000");
+  shade.addColorStop(0.16, "#000000e8");
+  shade.addColorStop(0.84, "#000000e8");
+  shade.addColorStop(1, "#00000000");
   base.fillStyle = shade;
   base.fillRect(0, blockTop - 220, WIDTH, 1920 - blockTop);
   if (spec.charm) drawCharm(base, spec.charm, 560, 760);
@@ -218,10 +218,10 @@ async function groupImage(duel: Duel): Promise<Blob> {
   const centre = (index: number) => side + column * (index + 0.5);
 
   const shade = base.createLinearGradient(0, 60, 0, 1790);
-  shade.addColorStop(0, "#1c1c1d00");
-  shade.addColorStop(0.22, "#1c1c1dee");
-  shade.addColorStop(0.92, "#1c1c1dee");
-  shade.addColorStop(1, "#1c1c1d00");
+  shade.addColorStop(0, "#00000000");
+  shade.addColorStop(0.22, "#000000ee");
+  shade.addColorStop(0.92, "#000000ee");
+  shade.addColorStop(1, "#00000000");
   base.fillStyle = shade;
   base.fillRect(0, 60, WIDTH, 1730);
 
@@ -242,7 +242,7 @@ async function groupImage(duel: Duel): Promise<Blob> {
     context.beginPath();
     context.roundRect(x - 66, 330 - radius - 24, 132, 44, 22);
     context.fill();
-    context.fillStyle = "#1c1c1d";
+    context.fillStyle = "#000000";
     context.font = wide(900, 23);
     context.fillText("Winner", x, 330 - radius + 6);
   });
@@ -290,10 +290,10 @@ export async function duelImage(duel: Duel): Promise<Blob> {
   const inner = WIDTH - MARGIN * 2;
 
   const shade = base.createLinearGradient(0, 60, 0, 1790);
-  shade.addColorStop(0, "#1c1c1d00");
-  shade.addColorStop(0.22, "#1c1c1dee");
-  shade.addColorStop(0.92, "#1c1c1dee");
-  shade.addColorStop(1, "#1c1c1d00");
+  shade.addColorStop(0, "#00000000");
+  shade.addColorStop(0.22, "#000000ee");
+  shade.addColorStop(0.92, "#000000ee");
+  shade.addColorStop(1, "#00000000");
   base.fillStyle = shade;
   base.fillRect(0, 60, WIDTH, 1730);
 
@@ -310,7 +310,7 @@ export async function duelImage(duel: Duel): Promise<Blob> {
     context.beginPath();
     context.roundRect(x - 95, 168, 190, 58, 29);
     context.fill();
-    context.fillStyle = "#1c1c1d";
+    context.fillStyle = "#000000";
     context.font = wide(900, 32);
     context.fillText("Winner", x, 208);
   });

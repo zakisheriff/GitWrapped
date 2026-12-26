@@ -182,7 +182,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "One dark canvas, three electric inks",
         paragraphs: [
-          "Git Wrapped lives on a single deep charcoal surface (`#1c1c1d`). Rather than introducing dozens of UI grays and borders, the entire interface is carried by three high-contrast inks: Violet (`#9d97f7`), Coral (`#fb8b7c`), and Lime (`#cbf26a`).",
+          "Git Wrapped lives on a single pure black surface (`#000000`). Rather than introducing dozens of UI grays and borders, the entire interface is carried by three high-contrast inks: Violet (`#9d97f7`), Coral (`#fb8b7c`), and Lime (`#cbf26a`).",
           "Every headline, stat, and chapter takes on the active ink, while a subtle SVG film grain is composited directly inside the display text via `background-clip: text` so the type feels printed into the same world as the background.",
         ],
       },

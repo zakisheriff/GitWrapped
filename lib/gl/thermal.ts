@@ -130,7 +130,8 @@ void main(){
     color = mix(color, ink * sheen, smoothstep(.36, .82, letter) * smoothstep(0., .6, layer.z));
   }
   float grain = hash(gl_FragCoord.xy + fract(time) * 61.) - .5;
-  color += grain * (.035 + .13 * max(color.r, max(color.g, color.b)) - .013);
+  // None on black, so the page stays truly black.
+  color += grain * .15 * max(color.r, max(color.g, color.b));
   gl_FragColor = vec4(color, 1.);
 }`;
 
