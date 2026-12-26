@@ -19,7 +19,7 @@ export function BlogIndex() {
         </GlassButton>
         <div className="row">
           <GlassButton href="/demo" variant="clear" size="sm">
-            Watch the demo
+            Watch Demo
           </GlassButton>
         </div>
       </nav>

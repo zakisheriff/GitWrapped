@@ -29,7 +29,7 @@ export default function AboutPage() {
       </GlassCard>
       <div className="row">
         <GlassButton href="/" variant="filled" tint="#fff" className="light">Unwrap your year</GlassButton>
-        <GlassButton href="/demo">Watch the demo</GlassButton>
+        <GlassButton href="/demo">Watch Demo</GlassButton>
       </div>
     </main>
   );

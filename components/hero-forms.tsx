@@ -74,7 +74,7 @@ export function HeroForms({ typed }: { typed: Typed }) {
         </Spectrum>
       </form>
       <div className="row">
-        <GlassButton href="/demo" variant="clear">Watch the demo</GlassButton>
+        <GlassButton href="/demo" variant="clear">Watch Demo</GlassButton>
         <GlassButton variant="clear" aria-label={versus ? "Just my year" : "Head to Head"} onClick={() => setVersus(!versus)}>
           <Swap shown={Number(versus)}>{["Head to Head", "Just my year"]}</Swap>
         </GlassButton>

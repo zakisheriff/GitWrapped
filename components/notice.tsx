@@ -40,7 +40,7 @@ export function Notice(props: Props) {
       <p>{body}</p>
       <div className="row">
         <GlassButton href={retryLink(props.typed)} variant="filled" tint="#fff" className="light">Try again</GlassButton>
-        <GlassButton href="/demo">Watch the demo</GlassButton>
+        <GlassButton href="/demo">Watch Demo</GlassButton>
       </div>
     </main>
   );

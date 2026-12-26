@@ -4,7 +4,7 @@ import { fetchYear } from "./github";
 import { buildWrapped } from "./stats";
 import { wrappedYear } from "./year";
 
-/** Whose year "Watch the demo" plays. */
+/** Whose year "Watch Demo" plays. */
 export const DEMO_LOGIN = "zakisheriff";
 
 const now = () => new Date().toISOString().slice(0, 10);
