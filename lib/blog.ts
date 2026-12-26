@@ -96,21 +96,21 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "Reading the signals in your calendar",
         paragraphs: [
-          "Numbers alone can feel clinical. Calling someone a '64% active contributor' is accurate, but calling them 'Committed'—with a wink—captures the reality much faster. Git Wrapped evaluates a small set of signals from your public activity and assigns the first verdict that fits.",
+          "Numbers alone can feel clinical. Calling someone a '64% active contributor' is accurate, but calling them 'Committed'—with a wink—captures the reality much faster. Git Wrapped evaluates a small set of signals from your public activity and picks the verdict that fits you most strongly.",
         ],
       },
       {
         heading: "The five statuses",
         paragraphs: [
-          "Show up on at least 60% of the days in the year and you earn 'Committed'—rings and everything. If 40% or more of your contributions landed on Saturdays and Sundays, you get 'Weekend fling'.",
-          "Put at least 70% of your public commits into a single repository (with twenty or more commits) and you are 'Going steady'. Spread your energy across twelve or more repos and you are 'Seeing other repos'. Everyone else lands on 'It’s complicated'—around one week, gone the next.",
+          "'Committed' is for showing up nearly every day—rings and everything. 'Weekend fling' is for people whose Saturdays and Sundays carry more than their share of the week.",
+          "Put most of your public commits into a single repository and you are 'Going steady'. Spread them across dozens and you are 'Seeing other repos'. If nothing stands out, you land on 'It’s complicated'—around one week, gone the next.",
         ],
-        callout: "First match wins: consistency, weekend energy, devotion, variety, or mystery.",
+        callout: "The strongest sign wins: consistency, weekend energy, devotion, variety, or mystery.",
       },
       {
         heading: "Playful by design, honest by math",
         paragraphs: [
-          "Every verdict is computed deterministically from your active day ratio, weekend share, repository concentration, and repo count. No black-box AI guesses—just clear thresholds paired with a human line.",
+          "Every verdict is computed deterministically from your active day ratio, weekend share, repository concentration, and repo count. No black-box AI guesses—just clear scores paired with a human line.",
         ],
       },
     ],
@@ -134,7 +134,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "What gets compared",
         paragraphs: [
-          "Visiting `/vs/left/right` fetches both profiles concurrently on the server and lines them up in a clean lime-tinted comparison table: contributions, commits, longest streak, active days, best day, and stars.",
+          "Visiting `/vs/left/right` fetches both profiles concurrently on the server and lines them up in a clean lime-tinted comparison table: contributions, commits, longest streak, active days, best day, pull requests, languages, stars earned this year, and overall stars.",
           "The higher number in each row lights up in bold lime, turning a friendly rivalry between teammates or friends into an instant conversation starter.",
         ],
       },
