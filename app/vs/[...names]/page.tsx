@@ -12,11 +12,12 @@ import { Notice } from "@/components/notice";
 import { ShareDuel } from "@/components/share-duel";
 import { shortNum } from "@/lib/format";
 import { GitHubError, type GitHubErrorKind } from "@/lib/github";
+import { isLogin, storyPath } from "@/lib/login";
 import { readable, withoutLink } from "@/lib/retry";
 import { pageMetadata, SITE } from "@/lib/site";
 import { fetchStars } from "@/lib/stars";
 import { buildDuel, MAX_PLAYERS, standings, versusPath, type Contender, type Duel } from "@/lib/versus";
-import { DEMO_LOGIN, isLogin, loadWrapped } from "@/lib/wrapped";
+import { loadWrapped } from "@/lib/wrapped";
 import { wrappedYear } from "@/lib/year";
 
 type Props = { params: Promise<{ names: string[] }> };
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function look(login: string): Promise<Contender | GitHubErrorKind> {
   if (!isLogin(login)) return "not-found";
   try {
-    const stars = fetchStars(login === "demo" ? DEMO_LOGIN : login, wrappedYear());
+    const stars = fetchStars(login, wrappedYear());
     return { ...(await loadWrapped(login)), stars: await stars };
   } catch (error) {
     if (error instanceof GitHubError) return error.kind;
@@ -54,7 +55,7 @@ function Pair({ duel }: { duel: Duel }) {
       <div className="ring" style={{ "--long": Math.max(a.login.length, b.login.length) + 1 } as CSSProperties}>
         {duel.players.map(({ login, avatar }, side) => (
           <div key={login} className="seat">
-            <a href={`/${login}`} className="corner">
+            <a href={storyPath(login)} className="corner">
               <Avatar login={login} src={avatar} won={winner === side} />
               {winner === side && <b>Winner</b>}
               <span>@{login}</span>
@@ -95,7 +96,7 @@ function Group({ duel }: { duel: Duel }) {
       <ol className="crowd">
         {order.map(({ login, avatar, score, at }) => (
           <li key={login} className="seat">
-            <a href={`/${login}`} className="corner" data-won={duel.winner === at}>
+            <a href={storyPath(login)} className="corner" data-won={duel.winner === at}>
               <Avatar login={login} src={avatar} won={duel.winner === at} />
               {duel.winner === at && <b>Winner</b>}
               <span>@{login}</span>
@@ -151,7 +152,7 @@ export default async function VersusPage({ params }: Props) {
       {logins.length < MAX_PLAYERS && <AddRival players={logins} />}
       {logins.length === 2 && (
         <div className="row">
-          {logins.map((login) => <GlassButton key={login} href={`/${login}`}>See @{login}’s year</GlassButton>)}
+          {logins.map((login) => <GlassButton key={login} href={storyPath(login)}>See @{login}’s year</GlassButton>)}
         </div>
       )}
     </main>

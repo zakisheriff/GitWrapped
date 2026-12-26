@@ -1,3 +1,4 @@
+import { storyPath } from "./login";
 import type { Stars } from "./star-count";
 import type { Wrapped } from "./types";
 
@@ -66,5 +67,5 @@ export function standings({ players }: Duel) {
 /** The address that compares these people. A name typed twice only counts once. */
 export function versusPath(names: string[]) {
   const once = names.filter((name, at) => names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === at);
-  return `/${once.length > 1 ? "vs/" : ""}${once.slice(0, MAX_PLAYERS).join("/")}`;
+  return once.length > 1 ? `/vs/${once.slice(0, MAX_PLAYERS).join("/")}` : storyPath(once[0]);
 }
