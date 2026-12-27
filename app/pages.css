@@ -58,7 +58,7 @@ a[aria-busy="true"] { animation: waiting 0.7s ease-in-out infinite alternate; }
 .versus { position: relative; min-height: 100vh; min-height: 100svh; padding: 96px 20px 48px; display: grid; justify-items: center; align-content: center; gap: 1.6rem; text-align: center; --ink: var(--lime); color: var(--ink); }
 .versus > *:not(.backdrop) { position: relative; }
 .versus { grid-template-columns: minmax(0, 1fr); }
-.table-card { width: min(100%, 34rem); background: #000000e0; }
+.table-card { width: min(100%, 34rem); background: #000000e0; --lg-host-tint: #000000e0; }
 .table-card .title { margin: 0; padding: 1.7rem 1.2rem 0.6rem; overflow-wrap: anywhere; }
 .versus table, .versus tbody, .versus thead { display: block; }
 .versus table { padding: 0 1.2rem 0.6rem; }
