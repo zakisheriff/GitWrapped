@@ -28,6 +28,9 @@ ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 ::selection { background: var(--ink); color: var(--page); }
 
+/* Safari gives the glass of closed fields a default size that pokes out past the screen, and the page could then be dragged sideways. */
+main { overflow-x: clip; }
+
 /* As tall as the screen gets, so it holds still while the browser bars shrink and grow. */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; }
 .backdrop canvas { display: block; width: 100%; height: 100%; }
